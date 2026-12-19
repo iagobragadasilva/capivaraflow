@@ -19,7 +19,7 @@ import (
 // user: everything capivaraflow put on the machine.
 func (l Layout) Uninstall(ctx context.Context, purge bool, out io.Writer) error {
 	if os.Geteuid() != 0 {
-		return errors.New("run as root: sudo capi server service uninstall")
+		return errors.New("run as root: sudo capi local uninstall")
 	}
 	say := func(f string, a ...any) { fmt.Fprintf(out, "==> "+f+"\n", a...) }
 	if HasSystemd() {

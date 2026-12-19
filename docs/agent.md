@@ -25,7 +25,7 @@ The round button in the corner of every screen (the dock, see
   and its questions and approvals can be answered only by that person or a workspace
   administrator (as a room's are by the room's creator). When it saves an app, a table
   or infrastructure, the screen showing it loads again (`onAssistantChange`). From the
-  CLI the workspace assistant is `-`: `capi assistant ask - "…"`.
+  CLI the workspace assistant is `-`: `capi workflow assistant ask - "…"`.
 
 ## Turn loop
 
@@ -74,7 +74,7 @@ domain of its own.
 earlier message of the person (`Agent.SendFrom`): that message and everything after it
 leave the conversation and the new text takes its place. It serves an edited message and
 an answer asked for again (the same text sent anew). Only the conversation goes back:
-what the assistant built stays on the canvas. `capi assistant ask … --replace-last`
+what the assistant built stays on the canvas. `capi workflow assistant ask … --replace-last`
 does it for the last message.
 
 **Calls that never finished.** A turn can stop while a tool waits (the person stops it,
@@ -85,7 +85,7 @@ shows the call as "not finished". `ask_user` also takes its questions as JSON te
 which some models send, and a closed connection form tells the model not to ask for it
 again. `query_table` ignores an order or a filter without a column (`sort: "-"`).
 While a question waits, the panel says "Waiting for your answer to go on", the round
-button carries a question mark instead of the working dot, and `capi assistant` prints
+button carries a question mark instead of the working dot, and `capi workflow assistant` prints
 "(the assistant waits for your answer to go on …)".
 
 A message gets at most 40 steps (25 for a subagent). A tool call repeated with the same
@@ -186,7 +186,7 @@ from the server for llama.cpp and Ollama, and is a safe value for cloud provider
 - **Failures**: if a summary fails, the turn goes on. Small models still have
   `fitHistory`.
 
-On request: the "Summarize conversation" menu item, `capi assistant compact WORKFLOW
+On request: the "Summarize conversation" menu item, `capi workflow assistant compact WORKFLOW
 [--focus TEXT]` or `POST /conversation/compact {focus, providerId, model}`. This
 summarises whatever the size, with an optional focus on what to keep in detail. External
 agents (Codex, Claude Code, Antigravity, OpenCode) keep their own conversation and are not summarised.
@@ -235,7 +235,7 @@ gives the numbers, marks where the automatic summary starts and has "Summarize
 conversation". It reads `GET /conversation/context?providerId=&model=` (`used`,
 `window`, `compactAt`, `small`). That route estimates the next call with the same measure
 that starts automatic summaries, so the meter and the trigger always agree.
-`capi assistant WORKFLOW` prints the same line.
+`capi workflow assistant WORKFLOW` prints the same line.
 
 The model menu lists each provider's models (`GET /providers/{id}/models`). The choice
 goes with every message (`providerId`, `model`), so a conversation can switch models

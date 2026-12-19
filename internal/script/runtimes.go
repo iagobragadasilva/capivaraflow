@@ -191,7 +191,7 @@ func (r *ContainerRunner) Run(ctx context.Context, rt Runtime, code string, req 
 	}
 	user := "65534:65534"
 	if r.Engine.Name() != "docker" {
-		user = "" // the built-in engine runs as the unprivileged capivaraflow server users already
+		user = "" // the built-in engine runs as the unprivileged capi local user already
 	}
 	spec := container.Spec{Image: rt.Image, Cmd: cmd, Env: env, WorkDir: "/tmp", User: user,
 		MemoryMB: mem, CPUs: cpus, Network: network, Labels: labels, Files: files}

@@ -109,7 +109,7 @@ func (a *App) publicServers(handler http.Handler) ([]*http.Server, error) {
 // --public-ports, so the message names that command.
 func listenError(addr string, err error) error {
 	if errors.Is(err, syscall.EACCES) {
-		return fmt.Errorf("listen on %s: %w (ports below 1024 need a permission this service lacks; grant it with: sudo capi server service install --public-ports)", addr, err)
+		return fmt.Errorf("listen on %s: %w (ports below 1024 need a permission this service lacks; grant it with: sudo capi local install --public-ports)", addr, err)
 	}
 	return fmt.Errorf("listen on %s: %w", addr, err)
 }

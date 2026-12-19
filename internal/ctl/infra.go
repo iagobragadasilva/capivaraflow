@@ -22,13 +22,13 @@ import (
 
 // InfraCommand builds `capi infra`: what concerns the infrastructure as a
 // whole (events, use of CPU and memory) and the containers workflows start.
-// Each kind has its own group (capi deployment, capi route…).
+// Each kind has its own group (capi infra deployment, capi infra route…).
 func InfraCommand(annotations map[string]string) *cobra.Command {
 	root := &cobra.Command{
 		Use:   "infra",
 		Short: "Infrastructure as a whole: the overview, events, CPU and memory, resources with no owner, and the containers",
 		Long: `Each kind of infrastructure has its own commands with the same verbs:
-capi pod, deployment, service, route, domain, job, volume, secret, config, network,
+capi infra pod, deployment, service, route, domain, job, volume, secret, config, network,
 image, build (list, show, create, edit, delete, and their actions).
 Files: capi apply -f, capi diff -f, capi export --kind KIND.
 
@@ -330,9 +330,9 @@ context, sent as an archive). The folder needs a Dockerfile, or pass one with
 image"). The image is named local/NAME; pods, deployments and jobs use it so.
 
 A .dockerignore in the folder leaves out the files it lists.`,
-		Example: `  capi image build -t video-tools ./video
-  capi image build -t api -f deploy/Dockerfile --build-arg VERSION=1.2 .
-  capi image build -t tools --recipe tools.yaml`,
+		Example: `  capi infra image build -t video-tools ./video
+  capi infra image build -t api -f deploy/Dockerfile --build-arg VERSION=1.2 .
+  capi infra image build -t tools --recipe tools.yaml`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if tag == "" {

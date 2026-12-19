@@ -52,10 +52,10 @@ automação que roda sozinha (cron, webhook, eventos).
 
 | Comando | Função |
 |---|---|
-| `capi server start` | Tudo em um processo: API, UI, scheduler e workers (padrão) |
+| `capi local run` | Tudo em um processo: API, UI, scheduler e workers (padrão) |
 | `capivaraflow worker` | Só executa a fila. Para escala horizontal futura com Postgres/MySQL |
-| `capi server migrate [up\|down\|status]` | Gerencia as migrations |
-| `capi server users create --admin` | Cria o primeiro usuário pela linha de comando |
+| `capi local migrate [up\|down\|status]` | Gerencia as migrations |
+| `capi local user create --admin` | Cria o primeiro usuário pela linha de comando |
 | `capi version` | Mostra a versão |
 
 O parsing dos subcomandos usa a biblioteca padrão (`flag`), sem framework de CLI.
@@ -69,38 +69,38 @@ capivaraflow/
 ├── Dockerfile
 ├── docs/
 ├── internal/
-│   ├── app/                   # composition root: NewApp, Run, wiring de dependências
-│   ├── cli/                   # comandos cobra
-│   ├── config/                # viper: flags > env > capivaraflow.yaml > padrões
-│   ├── domain/                # entidades e regras puras (sem I/O)
-│   │   ├── workflow/          # Workflow, Node, Edge, Version, validação de grafo
-│   │   ├── execution/         # Execution, NodeRun, Status
+│   ├── app/            # composition root: NewApp, Run, wiring de dependências
+│   ├── cli/            # comandos cobra
+│   ├── config/         # viper: flags > env > capivaraflow.yaml > padrões
+│   ├── domain/         # entidades e regras puras (sem I/O)
+│   │   ├── workflow/   # Workflow, Node, Edge, Version, validação de grafo
+│   │   ├── execution/  # Execution, NodeRun, Status
 │   │   ├── credential/
 │   │   ├── user/              # User, Role, Workspace, permissões
 │   │   └── conversation/
-│   ├── service/               # casos de uso (orquestram domain + store + engine)
-│   ├── store/                 # repositórios (interfaces + implementação bun)
+│   ├── service/  # casos de uso (orquestram domain + store + engine)
+│   ├── store/    # repositórios (interfaces + implementação bun)
 │   │   └── migrations/
-│   ├── api/                   # handlers HTTP finos, DTOs, middlewares, SSE
-│   ├── auth/                  # sessões, API keys, RBAC, hashing argon2id
-│   ├── engine/                # executor de grafo, expressões, contexto de dados
-│   ├── queue/                 # fila persistida + pool de workers
-│   ├── scheduler/             # cron, polling, registro de webhooks
-│   ├── eventbus/              # pub/sub interno (canais) para SSE
-│   ├── nodes/                 # registry + tipos de nó
-│   │   ├── core/              # trigger manual, IF, Switch, Merge, Set, Loop, Wait, Code...
-│   │   ├── native/            # integrações em Go: ssh, smtp, postgres, kafka...
-│   │   ├── manifest/          # runtime de manifestos declarativos
-│   │   ├── catalog/           # manifestos YAML embutidos (go:embed)
-│   │   ├── script/            # sandbox JS (goja)
-│   │   └── mcp/               # cliente MCP: ferramentas viram nós
-│   ├── agent/                 # harness: loop, ferramentas, modos, permissões
-│   ├── llm/                   # interface Provider + anthropic, openai, ollama, compat
-│   ├── crypto/                # cofre de credenciais (AES-256-GCM)
+│   ├── api/           # handlers HTTP finos, DTOs, middlewares, SSE
+│   ├── auth/          # sessões, API keys, RBAC, hashing argon2id
+│   ├── engine/        # executor de grafo, expressões, contexto de dados
+│   ├── queue/         # fila persistida + pool de workers
+│   ├── scheduler/     # cron, polling, registro de webhooks
+│   ├── eventbus/      # pub/sub interno (canais) para SSE
+│   ├── nodes/         # registry + tipos de nó
+│   │   ├── core/      # trigger manual, IF, Switch, Merge, Set, Loop, Wait, Code...
+│   │   ├── native/    # integrações em Go: ssh, smtp, postgres, kafka...
+│   │   ├── manifest/  # runtime de manifestos declarativos
+│   │   ├── catalog/   # manifestos YAML embutidos (go:embed)
+│   │   ├── script/    # sandbox JS (goja)
+│   │   └── mcp/       # cliente MCP: ferramentas viram nós
+│   ├── agent/         # harness: loop, ferramentas, modos, permissões
+│   ├── llm/           # interface Provider + anthropic, openai, ollama, compat
+│   ├── crypto/        # cofre de credenciais (AES-256-GCM)
 │   ├── audit/
-│   └── ui/                    # embed do build SvelteKit + handler SPA
-│       └── web/               # projeto SvelteKit
-└── test/                      # testes de integração (matriz de bancos)
+│   └── ui/       # embed do build SvelteKit + handler SPA
+│       └── web/  # projeto SvelteKit
+└── test/         # testes de integração (matriz de bancos)
 ```
 
 **Regras de dependência:** `domain` não importa nada interno. `service` depende de
@@ -360,7 +360,7 @@ Só versões **publicadas** são ativadas pelos triggers automáticos.
 - A chave mestra vem só de `CAPIVARAFLOW_MASTER_KEY` ou `CAPIVARAFLOW_MASTER_KEY_FILE` (secrets do
   Docker/Kubernetes); nunca é gerada nem gravada pelo capivaraflow. Sem ela o servidor não sobe;
   com a chave errada, também não (erro claro na partida).
-- `capi server keygen` gera uma chave; `capi server rotate-master-key` recifra só as chaves de
+- `capi local keygen` gera uma chave; `capi local rotate-master-key` recifra só as chaves de
   dados com uma chave mestra nova.
 - Credenciais são escopadas por workspace e podem ser compartilhadas com usuários
   específicos.
@@ -481,7 +481,7 @@ Uma especificação OpenAPI será gerada e mantida em `docs/openapi.yaml`.
 ## 14. Configuração e observabilidade
 
 - **Configuração:** **viper**: flags > variáveis `CAPIVARAFLOW_*` > `capivaraflow.yaml` > padrões
-  (exemplo em `deploy/config.example.yaml`; `capi server config` mostra o efetivo). CLI com **cobra**
+  (exemplo em `deploy/config.example.yaml`; `capi local config` mostra o efetivo). CLI com **cobra**
   (`serve`, `migrate [status]`, `user create`, `config`, `version`, `completion`).
   Endereço padrão: `127.0.0.1:7731`.
 - **Logs:** `log/slog` (texto em dev, JSON em produção).

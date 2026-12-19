@@ -21,7 +21,7 @@ type Machine struct {
 	DataDirs []string
 }
 
-// ThisMachine is the layout capi server service install creates, plus the
+// ThisMachine is the layout capi local install creates, plus the
 // data_dir named by CAPIVARAFLOW_DATA_DIR and, for a binary under /opt, the
 // one beside it (PREFIX/bin/capi and PREFIX/data).
 func ThisMachine() Machine {

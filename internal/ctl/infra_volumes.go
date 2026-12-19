@@ -18,7 +18,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// Files of volumes: `capi volume files`, `cp` and `remove`,
+// Files of volumes: `capi infra volume files`, `cp` and `remove`,
 // through GET/PUT/DELETE /workspaces/{ws}/volumes/{vol}/files.
 
 type volumeEntry struct {
@@ -103,12 +103,12 @@ volume and the missing folders, and replaces files that are already there.
 Each file may be up to the server's upload limit
 (containers.volume_upload_max_mb, 512 MB by default). Downloading a file to -
 writes it to standard output. Needs the built-in container engine.`,
-		Example: `  capi volume cp ./hero.yaml assets:chars/hero.yaml
-  capi volume cp ./backgrounds assets:
-  capi volume cp ./sfx assets:audio/
-  capi volume cp renders:out/final.mp4 .
-  capi volume cp renders:out ./renders
-  capi volume cp renders:log.txt -`,
+		Example: `  capi infra volume cp ./hero.yaml assets:chars/hero.yaml
+  capi infra volume cp ./backgrounds assets:
+  capi infra volume cp ./sfx assets:audio/
+  capi infra volume cp renders:out/final.mp4 .
+  capi infra volume cp renders:out ./renders
+  capi infra volume cp renders:log.txt -`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			src, srcRemote := parseVolumeRef(args[0])

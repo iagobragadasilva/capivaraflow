@@ -1,6 +1,8 @@
 package ctl
 
 import (
+	"bytes"
+	"os"
 	"strings"
 	"testing"
 
@@ -39,8 +41,8 @@ func TestCommandTree(t *testing.T) {
 			t.Errorf("capi %s = %v, want %s", path, c.Name(), want)
 		}
 	}
-	// The older forms stay, hidden: capi auth ... and capi admin update.
-	for _, path := range []string{"auth", "admin update"} {
+	// The older forms stay, hidden: capi auth ..., capi workflow, capi infra pod.
+	for _, path := range []string{"auth", "workflows", "pod", "update"} {
 		if c, _, _ := root.Find(strings.Fields(path)); c == nil || !c.Hidden {
 			t.Errorf("capi %s should answer, hidden", path)
 		}
@@ -73,4 +75,41 @@ func TestCommandTree(t *testing.T) {
 		}
 	}
 	walk(root)
+}
+
+// An older form says once, on standard error, what replaced it.
+func TestOlderFormNotice(t *testing.T) {
+	root := &cobra.Command{Use: "capi"}
+	root.AddGroup(HelpGroups()...)
+	root.AddCommand(Commands(nil)...)
+	var buf bytes.Buffer
+	stderr = &buf
+	defer func() { stderr = os.Stderr }()
+	for path, want := range map[string]string{
+		"pod list":       `"capi pod" is now "capi infra pod"`,
+		"workflows":      `"capi workflows" is now "capi workflow"`,
+		"executions":     `"capi executions" is now "capi workflow execution"`,
+		"connections ls": `"capi connections" is now "capi settings connection"`,
+	} {
+		buf.Reset()
+		c, _, _ := root.Find(strings.Fields(path))
+		Notice(c)
+		if !strings.Contains(buf.String(), want) {
+			t.Errorf("capi %s: %q", path, buf.String())
+		}
+	}
+	buf.Reset()
+	c, _, _ := root.Find([]string{"infra", "pod", "list"})
+	Notice(c)
+	t.Setenv("CAPIVARAFLOW_NO_NOTICE", "1")
+	c, _, _ = root.Find([]string{"pod", "list"})
+	Notice(c)
+	if buf.Len() != 0 {
+		t.Fatalf("a notice for a current command or with the notice off: %q", buf.String())
+	}
+	// The older "capi admin update --install" is the new --yes.
+	c, _, _ = root.Find([]string{"admin", "update"})
+	if f := c.Flags().Lookup("install"); f == nil || !f.Hidden {
+		t.Fatal("admin update lost --install")
+	}
 }

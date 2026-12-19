@@ -1,5 +1,5 @@
 // Package service installs capivaraflow as a systemd service under one folder,
-// /opt/capivaraflow, and manages it (capi server service ...). It replaces what the
+// /opt/capivaraflow, and manages it (capi local ...). It replaces what the
 // install script used to do in bash: the script now only puts the binary on
 // the machine, and the binary sets up the service, so a laptop that only
 // needs capi gets no service, and the unit always matches the binary.
@@ -70,7 +70,7 @@ Environment=CAPIVARAFLOW_UPDATE_REQUEST_FILE={{.UpdateRequest}}
 # Secrets and overrides (CAPIVARAFLOW_*), kept out of config.yaml.
 EnvironmentFile=-{{.EnvFile}}
 {{.KeyLine}}
-ExecStart={{.Bin}} server start --config {{.Config}}
+ExecStart={{.Bin}} local run --config {{.Config}}
 Restart=on-failure
 RestartSec=3
 # Containers outlive capivaraflow restarts and upgrades and are adopted again, as with
@@ -112,13 +112,13 @@ WantedBy=multi-user.target
 // The service user cannot replace its own binary: the app writes the approved
 // version to UpdateRequest, and this root unit installs it.
 var updateUnitTmpl = template.Must(template.New("update").Parse(`[Unit]
-Description=Install an capivaraflow server update approved in the app
+Description=Install an capi local recover approved in the app
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart={{.Bin}} server update --config {{.Config}} --request {{.UpdateRequest}} --restart capivaraflow.service
+ExecStart={{.Bin}} local recover --config {{.Config}} --request {{.UpdateRequest}} --restart capivaraflow.service
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectSystem=full
@@ -147,7 +147,7 @@ func render(t *template.Template, d any) []byte {
 // publicPorts grants binding :80/:443.
 func (l Layout) UnitFile(encrypted, publicPorts bool) []byte {
 	d := unitData{Layout: l, KeyLine: "LoadCredential=master_key:" + KeyPlain,
-		CapLine: "# " + capOn + "   (capi server service install --public-ports to listen on :80/:443)"}
+		CapLine: "# " + capOn + "   (capi local install --public-ports to listen on :80/:443)"}
 	if encrypted {
 		d.KeyLine = "LoadCredentialEncrypted=master_key:" + KeyEncrypted
 	}
@@ -211,7 +211,7 @@ func HasPublicPorts(unit []byte) bool {
 // EnvTemplate is written once to capivaraflow.env.
 const EnvTemplate = `# Secrets for capivaraflow, read by the systemd service. One VARIABLE=value per line.
 # Any setting of config.yaml works here as CAPIVARAFLOW_ + the key in upper case with
-# "." as "_", and wins over the file. After editing: sudo capi server service restart
+# "." as "_", and wins over the file. After editing: sudo capi local restart
 #
 # ANTHROPIC_API_KEY=
 # OPENAI_API_KEY=

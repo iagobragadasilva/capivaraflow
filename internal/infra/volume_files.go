@@ -21,7 +21,7 @@ import (
 )
 
 // Files of a workspace's volumes, put in and taken out by people (the API,
-// capi volume cp, the Infrastructure page) instead of only by the
+// capi infra volume cp, the Infrastructure page) instead of only by the
 // containers and workflow steps that mount them. Every path goes through an
 // os.Root opened on the volume, so neither "..", an absolute path nor a link
 // a container left there reaches anything outside it.

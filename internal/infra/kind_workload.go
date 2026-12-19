@@ -429,7 +429,7 @@ func (m *Manager) mountsIn(ctx context.Context, ws string, list []resource.Mount
 			r, err = store.InfraResource{Ref: v.Volume}, nil // the dry run would have made it
 		}
 		if errors.Is(err, domain.ErrNotFound) {
-			return nil, domain.Invalid("volumes", fmt.Sprintf("there is no volume %q; create it first (capi volume create %s)", v.Volume, v.Volume))
+			return nil, domain.Invalid("volumes", fmt.Sprintf("there is no volume %q; create it first (capi infra volume create %s)", v.Volume, v.Volume))
 		}
 		if err != nil {
 			return nil, err
@@ -509,7 +509,7 @@ func (m *Manager) containerIn(ctx context.Context, ws string, c resource.Contain
 			err = nil // the dry run would have made it
 		}
 		if errors.Is(err, domain.ErrNotFound) {
-			return p, domain.Invalid("network", fmt.Sprintf("there is no network %q; create it first (capi network create %s)", n, n))
+			return p, domain.Invalid("network", fmt.Sprintf("there is no network %q; create it first (capi infra network create %s)", n, n))
 		} else if err != nil {
 			return p, err
 		}

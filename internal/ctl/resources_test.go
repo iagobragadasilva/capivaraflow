@@ -161,7 +161,7 @@ func TestResourcesDescribe(t *testing.T) {
 func TestResourcesCreateExamples(t *testing.T) {
 	for _, k := range resource.Kinds() {
 		ex := createExample(k)
-		if k.Create && !strings.Contains(ex, "capi "+k.Name+" create") {
+		if k.Create && !strings.Contains(ex, "capi infra "+k.Name+" create") {
 			t.Errorf("%s: example %q", k.Name, ex)
 		}
 	}

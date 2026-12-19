@@ -14,7 +14,7 @@ import (
 func TestListenErrorNamesTheFix(t *testing.T) {
 	refused := &net.OpError{Op: "listen", Net: "tcp", Err: os.NewSyscallError("bind", syscall.EACCES)}
 	err := listenError(":443", refused)
-	if !strings.Contains(err.Error(), "sudo capi server service install --public-ports") {
+	if !strings.Contains(err.Error(), "sudo capi local install --public-ports") {
 		t.Fatalf("no fix in %q", err)
 	}
 	if !errors.Is(err, syscall.EACCES) {

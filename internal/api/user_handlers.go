@@ -15,7 +15,7 @@ import (
 // Accounts of the server, as its administrators manage them: who is an
 // administrator, who is switched off, a new password for someone who lost
 // theirs, signing someone out everywhere. Creating accounts and setting
-// passwords stay with a person signed in to the panel (or `capi server users` on the
+// passwords stay with a person signed in to the panel (or `capi local user` on the
 // server); the rest may also be done with an administrator's own API key.
 
 // account finds the user of the route, for administrators only.

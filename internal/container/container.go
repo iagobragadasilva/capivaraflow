@@ -115,7 +115,7 @@ const SystemWorkspace = "system"
 
 // HostAccess refuses, for a container of an ordinary workspace, what reaches
 // the server itself: a server folder mounted in it (the container's root is
-// the capivaraflow server users there, so it reads capivaraflow's own database and every other
+// the capi local user there, so it reads capivaraflow's own database and every other
 // workspace's files) and the server's network (capivaraflow's API and every port
 // on 127.0.0.1). Only the system workspace, whose members administer the
 // server, runs such containers. Containers capivaraflow starts for itself (image

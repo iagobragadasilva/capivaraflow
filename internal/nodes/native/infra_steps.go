@@ -59,7 +59,7 @@ func declareStep(k resource.Kind) nodes.Node {
 		"When a run reaches the step it outputs the resource's state {kind,name,state,reason,summary}. Example %q: %q.",
 		k.Name, "resource", k.Help, strings.Join(fields, ", "), "resource", example)
 	if k.Name == "secret" {
-		hint += " A secret's values are never written in a workflow: set them with `capi secret edit NAME --data KEY=VALUE` or on the Infrastructure page."
+		hint += " A secret's values are never written in a workflow: set them with `capi infra secret edit NAME --data KEY=VALUE` or on the Infrastructure page."
 	}
 	return define(nodes.Descriptor{
 		Type: "infra." + k.Name, DisplayName: k.Title, Category: "infra", Layer: "infra", Icon: infraIcons[k.Name], Risk: nodes.RiskRead, Check: true,

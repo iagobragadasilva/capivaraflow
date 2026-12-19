@@ -14,7 +14,7 @@ import (
 )
 
 // Key describes one configuration key: the single source of the defaults,
-// the generated example file (`capi server config example`) and validation.
+// the generated example file (`capi local config example`) and validation.
 type Key struct {
 	Name    string   // dotted path, e.g. db.dsn
 	Default any      // string, int, bool or []string
@@ -37,7 +37,7 @@ var sections = []struct{ prefix, title string }{
 	{"llm", "AI models from the environment (providers can also be added in Settings, encrypted in the database)"},
 	{"mcp", "MCP server for external AI agents (Claude Code, Codex, OpenCode...) at /mcp, authenticated with API keys (made by hand or by MCP sign-in)"},
 	{"manifests", "A folder of YAML files (workflows, apps, tables and infrastructure resources) applied automatically when they change"},
-	{"backup", "Backups of the whole server (database, users' tables, volumes, certificates, modules) on a schedule; restore with capivaraflow server restore"},
+	{"backup", "Backups of the whole server (database, users' tables, volumes, certificates, modules) on a schedule; restore with capi local restore"},
 	{"legal", "Who runs this server, shown in its terms of use and privacy notice (the pages at /legal/terms and /legal/privacy)"},
 	{"outbound", "Outbound connections that workflows, the assistant, providers and connections make (HTTP steps, feeds, models, mail, SSH, databases, Docker hosts). Loopback, link-local (cloud metadata) and multicast addresses are refused unless listed in allow, private ranges unless allow_private is on; see docs/security.md"},
 	{"update", "New releases, looked up on GitHub twice a day; an administrator approves each update in Settings, or lets them install at a time of day (update.auto)"},
@@ -48,7 +48,7 @@ var Keys = []Key{
 	{Name: "address", Default: "127.0.0.1", Help: "address to listen on (0.0.0.0 for every interface)"},
 	{Name: "port", Default: "7731", Help: "port to listen on", Kind: "port"},
 	{Name: "http_addr", Default: "", Help: "public HTTP listener for routes, e.g. :80: ACME challenges, redirects to HTTPS and routes with tls off (empty: none; :80 when acme.enabled)"},
-	{Name: "https_addr", Default: "", Help: "public HTTPS listener for routes, e.g. :443 (empty: none; :443 when acme.enabled). Ports below 1024 need CAP_NET_BIND_SERVICE: sudo capi server service install --public-ports"},
+	{Name: "https_addr", Default: "", Help: "public HTTPS listener for routes, e.g. :443 (empty: none; :443 when acme.enabled). Ports below 1024 need CAP_NET_BIND_SERVICE: sudo capi local install --public-ports"},
 	{Name: "public_host", Default: "", Help: "capivaraflow's own domain on the public listeners (gets a certificate like a route); empty keeps capivaraflow's pages off them"},
 	{Name: "data_dir", Default: "", Help: "database (SQLite), files, images and containers; empty: /opt/capivaraflow/data for root, ~/.capivaraflow/data for anyone else"},
 	{Name: "master_key_file", Default: "", Help: "file holding the master key; the key itself never goes in this file (or set CAPIVARAFLOW_MASTER_KEY)"},
@@ -61,7 +61,7 @@ var Keys = []Key{
 
 	{Name: "ctl_file", Default: true, Help: "write data_dir/ctl.yaml, an administrator's API key for capi on this machine (used without logging in, like k3s.yaml); false removes nothing, revoke the key in Settings"},
 	{Name: "manifests.dir", Default: "", Help: "folder whose YAML files are applied when they change (empty: data_dir/manifests; off turns it off); files in a subfolder go to the workspace of that name"},
-	{Name: "backup.schedule", Default: "0 3 * * *", Help: "when to make a backup (cron: minute hour day month weekday, server time); empty turns scheduled backups off. Only what a new server starts with: Settings > Backups or capi admin backups settings change it afterwards"},
+	{Name: "backup.schedule", Default: "0 3 * * *", Help: "when to make a backup (cron: minute hour day month weekday, server time); empty turns scheduled backups off. Only what a new server starts with: Settings > Backups or capi admin backup settings change it afterwards"},
 	{Name: "backup.keep", Default: 7, Help: "backups kept; older ones are deleted after each new one (a new server's starting value, as backup.schedule)"},
 	{Name: "backup.dir", Default: "", Help: "folder for backups (empty: data_dir/backups); another disk is safer"},
 	{Name: "backup.volumes", Default: true, Help: "include the files of named volumes (applications' and jobs' data)"},
@@ -87,8 +87,8 @@ var Keys = []Key{
 	{Name: "containers.image_gc_low", Default: 80, Help: "disk use (percent) the removal brings it below"},
 	{Name: "containers.image_gc_interval", Default: "5m", Help: "how often the disk is checked (it is also checked before each image download)", Kind: "duration"},
 
-	{Name: "containers.volume_upload_max_mb", Default: 512, Help: "largest file one upload may write into a volume (API, capi volume cp, the Infrastructure page), in MB"},
-	{Name: "containers.build_context_max_mb", Default: 1024, Help: "largest build context an image build may upload (capi image build), and the most its files may add up to once unpacked, in MB"},
+	{Name: "containers.volume_upload_max_mb", Default: 512, Help: "largest file one upload may write into a volume (API, capi infra volume cp, the Infrastructure page), in MB"},
+	{Name: "containers.build_context_max_mb", Default: 1024, Help: "largest build context an image build may upload (capi infra image build), and the most its files may add up to once unpacked, in MB"},
 
 	{Name: "exec.timeout", Default: "30m", Help: "longest a workflow execution may run", Kind: "duration"},
 	{Name: "exec.retention_days", Default: 30, Help: "days execution history is kept"},
@@ -188,12 +188,12 @@ func quoteAll(s []string) []string {
 // secret keys are always written empty.
 func Template(value func(Key) any) []byte {
 	var b bytes.Buffer
-	b.WriteString(`# capivaraflow configuration (generated by "capi server config example").
+	b.WriteString(`# capivaraflow configuration (generated by "capi local config example").
 #
 # Every key can also be an environment variable: CAPIVARAFLOW_ + the key in upper
 # case with "." as "_" (db.dsn -> CAPIVARAFLOW_DB_DSN). Precedence: flags >
-# environment > this file > defaults. Check it with "capi server config validate"
-# and see what is in effect with "capi server config show".
+# environment > this file > defaults. Check it with "capi local config validate"
+# and see what is in effect with "capi local config show".
 #
 # Keep secrets (API keys, database passwords) out of this file: put them in the
 # environment file (/opt/capivaraflow/capivaraflow.env when installed as a service).

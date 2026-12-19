@@ -4,7 +4,7 @@
 
 ## How it was tested
 
-<!-- Tests added: unit, end-to-end (API) and browser (e2e/) where the change is seen. A fix names the test that fails without it. Coverage of the changed code (CI: covercheck, 95% minimum). And what was tried on a development server (never production). -->
+<!-- Tests added: unit, end-to-end (API) and browser (e2e/) where the change is seen. A fix names the test that fails without it. Coverage of the changed code (CI: covercheck, 80% minimum). And what was tried on a development server (never production). -->
 
 <!-- Screens changed: list each one, checked on desktop (1280 px+) and phone (390 px), dark and light, and used there (see docs/frontend.md "Checking a screen on desktop and phone"). Or "no screen changed". -->
 

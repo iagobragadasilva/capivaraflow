@@ -38,9 +38,9 @@ Start by connecting with an API key (Settings > API keys in the panel):
   capi login https://capivaraflow.example.com
 
 In CI and scripts, set CAPIVARAFLOW_SERVER and CAPIVARAFLOW_TOKEN instead.`,
-		Example: `  capi workflows
-  capi workflows run "Daily report"
-  capi executions logs <execution>
+		Example: `  capi workflow
+  capi workflow run "Daily report"
+  capi workflow execution logs <execution>
   capi export "Daily report" > report.yaml
   capi apply -f report.yaml
   capi explain workflow`,
@@ -342,16 +342,16 @@ func listCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "list workflows|executions|projects|connections|tables|apps|applications|routes|jobs|types",
 		Short: "List workflows, executions, projects, connections, data tables, apps, infrastructure or step types",
-		Example: `  capi workflows
-  capi workflows --project Billing
-  capi executions --failed
-  capi executions --workflow "Daily report" -o json`,
+		Example: `  capi workflow
+  capi workflow --project Billing
+  capi workflow execution --failed
+  capi workflow execution --workflow "Daily report" -o json`,
 		Args:      cobra.ExactArgs(1),
 		ValidArgs: []string{"workflows", "executions", "projects", "connections", "tables", "apps", "applications", "routes", "jobs", "types"},
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// Infrastructure has its own commands now.
 			if name, ok := map[string]string{"application": "deployment", "route": "route", "job": "job"}[strings.TrimSuffix(args[0], "s")]; ok {
-				return fmt.Errorf("use: capi %s list", name)
+				return fmt.Errorf("use: capi infra %s list", name)
 			}
 			c, err := connect()
 			if err != nil {
@@ -561,7 +561,7 @@ func (c *Client) findWorkflow(ctx context.Context, ref string) (workflowSummary,
 	case 1:
 		return hits[0], nil
 	case 0:
-		return workflowSummary{}, fmt.Errorf("no workflow named %q (see: capi workflows)", ref)
+		return workflowSummary{}, fmt.Errorf("no workflow named %q (see: capi workflow)", ref)
 	}
 	var ids []string
 	for _, h := range hits {
@@ -577,9 +577,9 @@ func showCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "show workflow NAME | show execution ID | show table NAME",
 		Short: "Show the details of a workflow or an execution, or the rows of a data table",
-		Example: `  capi workflows show "Daily report"
-  capi executions show 0193a7c2-...
-  capi tables show quotes -o json`,
+		Example: `  capi workflow show "Daily report"
+  capi workflow execution show 0193a7c2-...
+  capi data table show quotes -o json`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -802,10 +802,10 @@ With --check nothing is changed: steps that only read run as usual, steps
 that manage containers, applications, jobs or send HTTP calls say what they
 would do, and other steps with side effects are not run. The plan is shown
 instead of the result.`,
-		Example: `  capi workflows run "Daily report"
-  capi workflows run "New customer" --data '{"email": "ana@example.com"}'
-  capi workflows run "Import" --data-file input.json --no-wait
-  capi workflows run "Deploy the shop" --check        # what would change`,
+		Example: `  capi workflow run "Daily report"
+  capi workflow run "New customer" --data '{"email": "ana@example.com"}'
+  capi workflow run "Import" --data-file input.json --no-wait
+  capi workflow run "Deploy the shop" --check        # what would change`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -880,9 +880,9 @@ func logsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "logs EXECUTION",
 		Short: "Show what each step of an execution received and returned",
-		Example: `  capi executions logs 0193a7c2-...
-  capi executions logs 0193a7c2-... -f               # follow until it ends
-  capi executions logs 0193a7c2-... --step "Get the rate"`,
+		Example: `  capi workflow execution logs 0193a7c2-...
+  capi workflow execution logs 0193a7c2-... -f               # follow until it ends
+  capi workflow execution logs 0193a7c2-... --step "Get the rate"`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -927,7 +927,7 @@ func (c *Client) follow(ctx context.Context, id string, timeout time.Duration, s
 		ex, err := c.execution(ctx, id)
 		if err != nil {
 			if ctx.Err() != nil {
-				return ex, fmt.Errorf("stopped waiting; it may still be running: capi executions logs %s -f", id)
+				return ex, fmt.Errorf("stopped waiting; it may still be running: capi workflow execution logs %s -f", id)
 			}
 			return ex, err
 		}
@@ -944,7 +944,7 @@ func (c *Client) follow(ctx context.Context, id string, timeout time.Duration, s
 		}
 		select {
 		case <-ctx.Done():
-			return ex, fmt.Errorf("stopped waiting; it may still be running: capi executions logs %s -f", id)
+			return ex, fmt.Errorf("stopped waiting; it may still be running: capi workflow execution logs %s -f", id)
 		case <-time.After(500 * time.Millisecond):
 		}
 	}
@@ -1020,7 +1020,7 @@ func printExecution(ex execution, step string, details bool) {
 	if step != "" && !found {
 		fmt.Printf("No step named %q ran in this execution.\n", step)
 	} else if !details {
-		fmt.Printf("\nDetails of a step: capi executions logs %s --step NAME\n", ex.ID)
+		fmt.Printf("\nDetails of a step: capi workflow execution logs %s --step NAME\n", ex.ID)
 	}
 }
 
@@ -1303,9 +1303,9 @@ func deleteCmd() *cobra.Command {
 		Short: "Delete a workflow",
 		Long: "Deletes a workflow and its history. It asks you to type the name first, unless --yes is given. " +
 			"A workflow that manages infrastructure asks what to do with it: keep it (with no owner) or delete it (--resources keep|delete); volumes and secrets are always kept.",
-		Example: `  capi workflows delete "Old import"
-  capi workflows delete 0193a7c2-... --yes
-  capi workflows delete "Shop" --yes --resources keep`,
+		Example: `  capi workflow delete "Old import"
+  capi workflow delete 0193a7c2-... --yes
+  capi workflow delete "Shop" --yes --resources keep`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if strings.TrimSuffix(args[0], "s") != "workflow" {

@@ -112,11 +112,11 @@ entrypoint: [/bin/sh, -c]        # replaces the image's; command then gives its 
 command: ["exec nginx -g 'daemon off;'"]
 user: "101"                      # an id, id:group, or a user name of the image
 workDir: /srv
-readOnly: true                   # its own files cannot be written: only volumes and tmpfs can
-tmpfs:                           # folders in memory, empty at every start (counted in memoryMb)
-  - {target: /tmp, sizeMb: 32}   # 64 MB when sizeMb is left out
-dns: [1.1.1.1]                   # other name servers: the workspace's names are then not answered
-hosts: {db.local: 10.0.0.5}      # more lines of /etc/hosts
+readOnly: true                  # its own files cannot be written: only volumes and tmpfs can
+tmpfs:                          # folders in memory, empty at every start (counted in memoryMb)
+  - {target: /tmp, sizeMb: 32}  # 64 MB when sizeMb is left out
+dns: [1.1.1.1]                  # other name servers: the workspace's names are then not answered
+hosts: {db.local: 10.0.0.5}     # more lines of /etc/hosts
 ```
 
 Every pod has an init of its own as its first process: it passes signals to the program,
@@ -159,7 +159,7 @@ missing, as steps always did, and it then shows with the others.)
 One grammar for every kind:
 
 ```
-capi <kind> <verb> [NAME] [--field value]
+capi infra <kind> <verb> [NAME] [--field value]
 ```
 
 Verbs: `list`, `show`, `create`, `edit`, `delete` (a kind takes the ones that make sense:
@@ -167,18 +167,18 @@ a service is only listed and shown; networks and images are created and deleted,
 edited). Every verb takes `-o yaml|json`, and those that change something take
 `--dry-run`. Fields are flags in dashes (`memoryMb` is `--memory-mb`); `--set PATH=VALUE`
 reaches any nested field, `--label KEY=value` (`KEY-` removes it), `--project NAME`, and
-`-f FILE` reads the fields from a file. `capi <kind> edit NAME` with no change opens the
+`-f FILE` reads the fields from a file. `capi infra <kind> edit NAME` with no change opens the
 resource in `$EDITOR`.
 
 ```
-capi deployment list
-capi deployment show api -o yaml
-capi deployment create api --image ghcr.io/me/api:1.2 --ports 8080 --replicas 2
-capi deployment edit api --replicas 5           # scaling is changing a field
-capi deployment edit api --image ghcr.io/me/api:1.3
-capi secret create db --data password=change-me
-capi route create api --host api.example.com --set to.service=api --set to.port=8080
-capi deployment delete api
+capi infra deployment list
+capi infra deployment show api -o yaml
+capi infra deployment create api --image ghcr.io/me/api:1.2 --ports 8080 --replicas 2
+capi infra deployment edit api --replicas 5           # scaling is changing a field
+capi infra deployment edit api --image ghcr.io/me/api:1.3
+capi infra secret create db --data password=change-me
+capi infra route create api --host api.example.com --set to.service=api --set to.port=8080
+capi infra deployment delete api
 ```
 
 There are no separate scale or set-image commands, and no aliases: a change is always a
@@ -193,7 +193,7 @@ Files:
 | `capi export --kind KIND [NAME]` | a resource, or every resource of the kind, as a file; `--kind infra` exports everything (secrets without values) |
 | `capi explain infrastructure` | the reference of every kind, its fields and actions |
 
-Actions are only for what is not a field (`capi <kind> --help` lists a kind's):
+Actions are only for what is not a field (`capi infra <kind> --help` lists a kind's):
 
 | Kinds | Actions |
 |---|---|
@@ -242,13 +242,13 @@ keys, never the values, and a diff shows a changed value as `(hidden)`.
 
 ## Reaching a pod from your machine, and testing from inside
 
-- `capi deployment port-forward api 8080` (or `9000:8080`) opens a local port that
+- `capi infra deployment port-forward api 8080` (or `9000:8080`) opens a local port that
   reaches the deployment's port through an authenticated tunnel (the same rights as
   editing it). Each connection goes to a ready pod; it works for pods and services too.
-- `capi deployment request api --path /health` sends an HTTP request to it from inside
+- `capi infra deployment request api --path /health` sends an HTTP request to it from inside
   the workspace's network and shows the answer: the way to test a service that has no
   route yet, and what the assistant uses to check its own work.
-- `capi route check api --path /` sends a request through the route as a visitor would.
+- `capi infra route check api --path /` sends a request through the route as a visitor would.
 
 ## REST API
 
@@ -280,7 +280,7 @@ shell or port-forward, which need a terminal or a local port), plus `infra_overv
 same overview as `capi infra status` and the web's first screen), `infra_events`,
 `list_containers`, `container_logs`, `container_action` (stop, start, remove; approved
 like any change) and `get_quota`. MCP also has `plan_workflow` (what publishing a
-workflow would change, like `capi workflows plan`). A volume's `read` and `write` take
+workflow would change, like `capi workflow plan`). A volume's `read` and `write` take
 `encoding: base64` for files that are not text. The assistant checks every change with a dry run, shows the field
 changes and asks before making it (unless the conversation is in auto mode); a change
 that gives containers a secret or writes one is always asked about and only an owner or
@@ -317,7 +317,7 @@ A resource's name opens its own page (`/infra/<kind>/<name>`):
   made each and from where, what changed, its fields, and *Go back to this one*) and
   *YAML*.
 
-The `revisions` action returns the versions in this form, so `capi deployment revisions`
+The `revisions` action returns the versions in this form, so `capi infra deployment revisions`
 shows the same thing: `number`, `current`, `createdAt`, `source`, `by` (the person's
 name), `changes`, `restoredFrom`, `state`, `reason` and `spec` (the fields as in the
 file).
@@ -344,8 +344,8 @@ claims `example.com`). From then on no other workspace can use that domain or an
 under it. Under capivaraflow's own domain (the panel's), and under `localhost`, only the
 exact name is claimed, so several workspaces share them name by name; nobody can claim
 the panel's address itself, a public suffix (`com`, `github.io`) or an address of the
-server. `capi domain create example.com` claims a domain before any route uses it;
-`capi domain list` shows each domain with the number of routes under it; a domain its
+server. `capi infra domain create example.com` claims a domain before any route uses it;
+`capi infra domain list` shows each domain with the number of routes under it; a domain its
 routes still use cannot be deleted. The system workspace may use any name.
 
 **Services of your own.** A service with `match` (labels) reaches every deployment and
@@ -378,8 +378,8 @@ log drops requests rather than slowing visitors down. They are kept for
 `routes.access_log_days` (14 by default) and deleted with their route.
 
 ```
-capi route logs shop --since 1h --status 5xx --path /api
-capi route usage --since 7d     # requests, errors, bytes and time of each route
+capi infra route logs shop --since 1h --status 5xx --path /api
+capi infra route usage --since 7d     # requests, errors, bytes and time of each route
 ```
 
 The same are the route actions `logs` and `usage` in the REST API
@@ -420,14 +420,14 @@ of the workflow declares it, and from then on it changes only through that workf
 - **Refused by hand.** Editing or deleting a managed resource anywhere else is refused,
   naming the workflow; operating it is not (logs, terminal, restart, port-forward). A
   managed secret's values can still be set by hand: they are never in a workflow.
-- **attach / detach.** `capi config attach cfg --workflow Shop` hands an existing resource
+- **attach / detach.** `capi infra config attach cfg --workflow Shop` hands an existing resource
   to a workflow: its draft gets a step with the current configuration (publish to make it
-  the workflow's). `capi config detach cfg` takes it back: it keeps running, unmanaged, and
+  the workflow's). `capi infra config detach cfg` takes it back: it keeps running, unmanaged, and
   its step leaves the draft. Both are actions of every kind above, in the page's menu,
   REST, MCP (`infra_action`) and the assistant.
 - **Deleting the workflow** asks what to do with what it manages: keep it (no owner) or
   delete it (volumes and secrets are kept all the same). `DELETE /workflows/{id}` answers
-  409 with the list until `?resources=keep|delete` is given; `capi workflows delete NAME
+  409 with the list until `?resources=keep|delete` is given; `capi workflow delete NAME
   --resources keep|delete`; MCP `delete_workflow` with `resources`.
 - **No owner.** `capi infra orphans`, `GET /infra/orphans` and the Infrastructure page
   list what workflows let go; changing one by hand or attaching it ends that.

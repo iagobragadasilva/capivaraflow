@@ -32,7 +32,7 @@ const (
 )
 
 // ErrNoMasterKey means neither CAPIVARAFLOW_MASTER_KEY nor CAPIVARAFLOW_MASTER_KEY_FILE is set.
-var ErrNoMasterKey = errors.New(EnvMasterKey + " is not set: generate one with `capi server keygen` and export it before starting capivaraflow")
+var ErrNoMasterKey = errors.New(EnvMasterKey + " is not set: generate one with `capi local keygen` and export it before starting capivaraflow")
 
 // ErrWrongMasterKey means the master key cannot open the data keys in the database.
 var ErrWrongMasterKey = errors.New(EnvMasterKey + " does not match the key this database was set up with")
@@ -99,7 +99,7 @@ func ParseKey(value, file, name string) ([]byte, error) {
 		return nil, fmt.Errorf("%s is not valid base64: %w", name, err)
 	}
 	if len(key) != 32 {
-		return nil, fmt.Errorf("%s must be 32 bytes, base64-encoded (use `capi server keygen`)", name)
+		return nil, fmt.Errorf("%s must be 32 bytes, base64-encoded (use `capi local keygen`)", name)
 	}
 	return key, nil
 }

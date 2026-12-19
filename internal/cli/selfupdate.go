@@ -27,7 +27,7 @@ type selfUpdate struct {
 }
 
 // errServerMachine is the refusal on a machine that runs a server.
-var errServerMachine = errors.New("This machine is a server: use capi update (backs up and restarts safely).")
+var errServerMachine = errors.New("This machine is a server: use capi admin update (backs up and restarts safely).")
 
 // selfUpdateCmd replaces this machine's capi with another release. It
 // talks to no capivaraflow server, only to the releases on GitHub.
@@ -57,10 +57,10 @@ func (su *selfUpdate) command() *cobra.Command {
 		Long: `Updates only THIS MACHINE's capi file: it downloads the release from GitHub,
 checks its SHA-256, checks that it runs, and replaces the running executable,
 keeping the old one beside it as .previous. It talks to no capivaraflow server;
-to update a server, use "capi update".
+to update a server, use "capi admin update".
 
 On a machine that runs a capivaraflow server it refuses: there, the binary is
-the server, and "capi update" backs up and restarts it safely.
+the server, and "capi admin update" backs up and restarts it safely.
 
 If the file is not writable by you (installed as root), run it with sudo, or
 reinstall with deploy/install.sh.`,

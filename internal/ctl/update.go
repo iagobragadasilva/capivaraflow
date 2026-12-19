@@ -34,7 +34,7 @@ type updateStatus struct {
 }
 
 // serverUpdateCmd is the older "capi admin update [--install]", kept hidden
-// for scripts: it acts like capi update, without asking.
+// for scripts: it acts like capi admin update, without asking.
 func serverUpdateCmd() *cobra.Command {
 	var install, now bool
 	var timeout time.Duration
@@ -46,7 +46,7 @@ server makes a backup, installs the latest release (checked by its SHA-256)
 and restarts; the command waits until the new version answers, and says so
 when the server put the previous one back.
 
-This is about the server signed in to. "capi server update" updates the capi binary
+This is about the server signed in to. "capi local recover" updates the capi binary
 on this machine. It needs an instance administrator's API key that is not
 read-only, and a server installed as a service.`,
 		Example: `  capi admin update
@@ -80,11 +80,11 @@ read-only, and a server installed as a service.`,
 				return nil
 			}
 			if !install {
-				fmt.Println("A new release is available: capi update")
+				fmt.Println("A new release is available: capi admin update")
 				return nil
 			}
 			if !st.CanApply {
-				return errors.New("this server cannot update itself (it is not installed as a service); update it on the machine with: sudo capi server update --install latest")
+				return errors.New("this server cannot update itself (it is not installed as a service); update it on the machine with: sudo capi local recover --install latest")
 			}
 			want := st.Latest.Version
 			fmt.Printf("Backing up and asking for %s...\n", want)
@@ -139,7 +139,7 @@ func (c *Client) waitUpdated(ctx context.Context, want string, since time.Time, 
 					}
 					cut = true
 				case !now && !told:
-					fmt.Println("Note: " + h.waiting() + "; capi update --now stops waiting")
+					fmt.Println("Note: " + h.waiting() + "; capi admin update --now stops waiting")
 					told = true
 				}
 				// Its wait is not the restart failing: wait as long as it does.
@@ -229,7 +229,7 @@ func (c *Client) restartingNow(ctx context.Context, now bool, timeout time.Durat
 		return false, nil
 	}
 	if !now {
-		return true, errors.New(h.waiting() + "; capi update --now stops waiting")
+		return true, errors.New(h.waiting() + "; capi admin update --now stops waiting")
 	}
 	announceTarget(c.Context, c.Server)
 	if err := c.stopWaiting(ctx); err != nil {
@@ -247,7 +247,7 @@ func (c *Client) restartingNow(ctx context.Context, now bool, timeout time.Durat
 			return true, nil
 		}
 	}
-	return true, fmt.Errorf("the server did not answer in %s; see capi server service status on its machine", timeout)
+	return true, fmt.Errorf("the server did not answer in %s; see capi local status on its machine", timeout)
 }
 
 // releaseList is what GET /update/releases answers.
@@ -257,7 +257,7 @@ type releaseList struct {
 	Releases []update.Release `json:"releases"`
 }
 
-// releaseRow is one line of capi update list and capi self-update list.
+// releaseRow is one line of capi admin update list and capi self-update list.
 type releaseRow struct {
 	Version     string    `json:"version"`
 	PublishedAt time.Time `json:"publishedAt"`
@@ -365,10 +365,10 @@ the command says so.
 Before it restarts, the server lets running executions and assistant answers
 finish (up to exec.drain_timeout, 10 minutes); the command says what it waits
 for and waits as long. --now restarts at once and cuts them. On a server that
-is already restarting (an update asked for in the panel), "capi update --now"
+is already restarting (an update asked for in the panel), "capi admin update --now"
 stops that wait.
 
-Without VERSION it installs the latest release; "capi update list" shows the
+Without VERSION it installs the latest release; "capi admin update list" shows the
 releases the server can install. It needs an instance administrator's API key
 that is not read-only, and a server installed as a service.
 
@@ -377,18 +377,18 @@ and rollback, at times of the server's clock:
   --auto HH:MM                  every day at that time
   --auto HH:MM --days mon-fri   only on those days (mon,wed,fri; sat; weekends)
   --auto "0 4 * * 1"            a cron line: minute hour day month weekday
---auto off goes back to only notifying; "capi update --auto show" prints the
+--auto off goes back to only notifying; "capi admin update --auto show" prints the
 schedule in words and the next run.`,
-		Example: `  capi update
-  capi update v0.1.29
-  capi update list
-  capi update --now
-  capi update --context staging --yes
-  capi update --auto 04:00
-  capi update --auto 04:00 --days mon-fri
-  capi update --auto "0 4 * * 1"
-  capi update --auto show
-  capi update --auto off`,
+		Example: `  capi admin update
+  capi admin update v0.1.29
+  capi admin update list
+  capi admin update --now
+  capi admin update --context staging --yes
+  capi admin update --auto 04:00
+  capi admin update --auto 04:00 --days mon-fri
+  capi admin update --auto "0 4 * * 1"
+  capi admin update --auto show
+  capi admin update --auto off`,
 		Args: cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -400,7 +400,7 @@ schedule in words and the next run.`,
 				return autoUpdate(ctx, c, auto, days)
 			}
 			if cmd.Flags().Changed("days") {
-				return errors.New("--days goes with --auto HH:MM, for example: capi update --auto 04:00 --days mon-fri")
+				return errors.New("--days goes with --auto HH:MM, for example: capi admin update --auto 04:00 --days mon-fri")
 			}
 			// Already restarting (an update asked for in the panel, say).
 			if done, err := c.restartingNow(ctx, now, timeout); done || err != nil {
@@ -420,7 +420,7 @@ schedule in words and the next run.`,
 					want = "v" + want
 				}
 				if !update.Valid(want) {
-					return fmt.Errorf("%q is not a release version (see capi update list)", args[0])
+					return fmt.Errorf("%q is not a release version (see capi admin update list)", args[0])
 				}
 				if !olderThan(st.Current, want) {
 					return fmt.Errorf("the server runs %s: %s is not newer, and going back is not supported", st.Current, want)
@@ -434,7 +434,7 @@ schedule in words and the next run.`,
 					found = found || r.Version == want
 				}
 				if !found {
-					return fmt.Errorf("%s is not a published release (see capi update list)", want)
+					return fmt.Errorf("%s is not a published release (see capi admin update list)", want)
 				}
 			} else {
 				if st.Error != "" {
@@ -448,7 +448,7 @@ schedule in words and the next run.`,
 				want = st.Latest.Version
 			}
 			if !st.CanApply {
-				return errors.New("this server cannot update itself (it is not installed as a service); on its machine run: sudo capi server update --install " + want)
+				return errors.New("this server cannot update itself (it is not installed as a service); on its machine run: sudo capi local recover --install " + want)
 			}
 			announceTarget(c.Context, c.Server)
 			if err := confirm(yes, fmt.Sprintf("Server: %s → %s. Back up, install and restart?", st.Current, want)); err != nil {
@@ -520,7 +520,7 @@ func autoUpdate(ctx context.Context, c *Client, value, days string) error {
 	switch value {
 	case "show", "":
 		if strings.TrimSpace(days) != "" {
-			return errors.New("--days goes with --auto HH:MM, for example: capi update --auto 04:00 --days mon-fri")
+			return errors.New("--days goes with --auto HH:MM, for example: capi admin update --auto 04:00 --days mon-fri")
 		}
 	case "off", "notify":
 		if err := c.Do(ctx, "GET", "/update/auto", nil, &st); err != nil {

@@ -33,8 +33,8 @@ labels, then its fields. Several resources go in one file separated by ---.
   capi diff -f api.yaml       what apply would change, changing nothing
   capi export --kind infra    everything, as one file (secrets without values)
 
-The same verbs work for every kind: capi <kind> list|show|create|edit|delete.
-Changing replicas or the image is changing that field (capi deployment edit
+The same verbs work for every kind: capi infra <kind> list|show|create|edit|delete.
+Changing replicas or the image is changing that field (capi infra deployment edit
 api --replicas 3); there is no other command for it, so apply never undoes
 an edit. A deployment or pod with ports gets a service of the same name; a
 route is the only way in from outside. Volumes, secrets, configs and networks

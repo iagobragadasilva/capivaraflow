@@ -19,7 +19,7 @@ is removed, and every resource of a deleted workflow that was kept, have no
 owner: they keep working and are listed here until they are changed by hand
 or attached to a workflow (capi KIND attach NAME --workflow WORKFLOW).`,
 		Example: `  capi infra orphans
-  capi volume attach data --workflow "Shop"`,
+  capi infra volume attach data --workflow "Shop"`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			c, err := connect()

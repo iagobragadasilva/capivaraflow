@@ -5,7 +5,7 @@ controls servers. **Every command says what it acts on**:
 
 - most commands act on **the server of the current context** (a saved login, below), through
   its REST API, from any machine;
-- `capi self-update`, `capi install` and `capi server ...` act on **this machine**, and never
+- `capi self-update`, `capi local install` and `capi local ...` act on **this machine**, and never
   through a context.
 
 `capi --help` shows the commands under these headings:
@@ -26,17 +26,26 @@ subcommands are `show` (also `get`), `create`, `edit`, `rename`, `delete` (also 
 the group's own actions. `-o table|json|yaml` chooses the output, `-f FILE` reads a file
 (`-` for standard input) and `--yes` skips the question before a deletion or an update.
 
-Only `capi server ...` and `capi install` read the server's config file and take its flags
-(`--config`, `--db-driver`, `--db-dsn`, and `--port`, `--address`... on `server start`);
+Only `capi local ...` and `capi local install` read the server's config file and take its flags
+(`--config`, `--db-driver`, `--db-dsn`, and `--port`, `--address`... on `local run`);
 every other command is a thin client of `/api/v1`, with the same permissions as the panel
 (the API key acts as the user who created it).
 
 Older forms keep working, hidden from the help, so services and scripts written for them
-do not break: `capi auth login|logout|whoami`, `capi admin update [--install]`, `capi serve`,
-`capi user ...`, `capi config ...`, `capi service ...`, `capi update --install|--request ...`
-(with those flags it is still the updater of this machine's binary, which older
-`capivaraflow-update` units run) and `capi ctl ...` (which prints once where its commands
-went; set `CAPIVARAFLOW_NO_NOTICE=1` to silence it).
+do not break; each prints once what replaced it (set `CAPIVARAFLOW_NO_NOTICE=1` to silence it):
+
+| Older form | Now |
+|---|---|
+| `capi workflows`, `capi executions`, `capi assistant` | `capi workflow`, `capi workflow execution`, `capi workflow assistant` |
+| `capi tables` | `capi data table` |
+| `capi apps`, `capi media` | `capi app`, `capi app media` |
+| `capi rooms` | `capi room` |
+| `capi connections`, `capi providers`, `capi modules` | `capi settings connection`, `capi settings provider`, `capi settings module` |
+| `capi pod`, `capi deployment`, … (every kind) | `capi infra pod`, `capi infra deployment`, … |
+| `capi update` | `capi admin update` (`--install` is the older `--yes`) |
+| `capi server …` (`server start`, `server update`, `server service install`) | `capi local …` (`local run`, `local recover`, `local install`) |
+| `capi install` | `capi local install` |
+| older still: `capi auth`, `capi serve`, `capi user`, `capi ctl`, and `capi update --install|--request` (the updater of this machine's binary, which `capivaraflow-update` units of 0.1.17 and before run) | the commands above |
 
 ## Contexts: which server a command acts on
 
@@ -45,12 +54,12 @@ the server's address, an API key and the workspace in use. One of them is the **
 context**, and every command acts on it.
 
 ```bash
-capi login https://capivaraflow.tech --name prod    # opens the browser; prod becomes current
-capi login https://staging.example.com               # named "staging.example.com" (host[:port])
-capi status                                          # every context, * on the current one
-capi use prod                                        # switch
-capi workflows --context staging.example.com         # one command elsewhere, without switching
-capi logout staging.example.com                      # forget one (without a name: the current one)
+capi login https://capivaraflow.tech --name prod  # opens the browser; prod becomes current
+capi login https://staging.example.com            # named "staging.example.com" (host[:port])
+capi status                                       # every context, * on the current one
+capi use prod                                     # switch
+capi workflow --context staging.example.com       # one command elsewhere, without switching
+capi logout staging.example.com                   # forget one (without a name: the current one)
 ```
 
 `capi status` lists every context: `*` on the current one, its name, address, account, the
@@ -71,7 +80,7 @@ capi v0.1.28 (this machine)
 prints one line on standard error, `→ NAME (address)`, before any question:
 
 ```
-$ capi workflows delete "Daily report"
+$ capi workflow delete "Daily report"
 → prod (https://capivaraflow.tech)
 This deletes workflow "Daily report" for good. Type its name to go on:
 ```
@@ -134,30 +143,30 @@ root or as the service's user: `sudo capi ...`). The key is listed in Settings >
 as "This server's ctl.yaml"; a revoked one is replaced at the next start, unless
 `ctl_file: false`.
 
-## Updates: `capi update` (a server) and `capi self-update` (this machine)
+## Updates: `capi admin update` (a server) and `capi self-update` (this machine)
 
 The client and the server are the same release, so they stay compatible; the CLI only
 warns when it is older than the server.
 
-**`capi update`, `capi update VERSION`, `capi update list [--all]`** act on the **server of the current
+**`capi admin update`, `capi admin update VERSION`, `capi admin update list [--all]`** act on the **server of the current
 context** (or `--context NAME`), through the API. `update list` shows the releases the server
 can install, newest first, marking the one it runs and the newer ones. `update` names the
 target and asks first:
 
-`capi update --auto` makes the server install new releases on its own, with the same backup and rollback, on a schedule of the server's clock:
+`capi admin update --auto` makes the server install new releases on its own, with the same backup and rollback, on a schedule of the server's clock:
 
 | Form | Means |
 |---|---|
-| `capi update --auto 04:00` | every day at 04:00 |
-| `capi update --auto 04:00 --days mon-fri` | weekdays at 04:00 (`--days` also takes `mon,wed,fri`, `sat`, `weekends`, and ranges such as `fri-mon`) |
-| `capi update --auto "0 4 * * 1"` | a cron line of 5 fields: minute hour day month weekday (here every Monday at 04:00) |
-| `capi update --auto show` | the schedule in plain words and the next run, for example `every Monday at 04:00 (next: Mon 21 Dec 04:00, server time)` |
-| `capi update --auto off` | back to only telling you (the schedule is kept for next time) |
+| `capi admin update --auto 04:00` | every day at 04:00 |
+| `capi admin update --auto 04:00 --days mon-fri` | weekdays at 04:00 (`--days` also takes `mon,wed,fri`, `sat`, `weekends`, and ranges such as `fri-mon`) |
+| `capi admin update --auto "0 4 * * 1"` | a cron line of 5 fields: minute hour day month weekday (here every Monday at 04:00) |
+| `capi admin update --auto show` | the schedule in plain words and the next run, for example `every Monday at 04:00 (next: Mon 21 Dec 04:00, server time)` |
+| `capi admin update --auto off` | back to only telling you (the schedule is kept for next time) |
 
 The panel has the same choice in Settings > Updates.
 
 ```
-$ capi update
+$ capi admin update
 → prod (https://capivaraflow.tech)
 Server: v0.1.28 → v0.1.29. Back up, install and restart? [y/N] y
 Backing up and asking for v0.1.29...
@@ -182,7 +191,7 @@ for). The command prints what it waits for (`Note: the server is restarting; it 
 assistant answer finish first (until 22:25 at the latest)`) and waits as long. **`capi
 update --now`** restarts at once and cuts them; on a server that is already restarting
 (an update asked for in the panel) it only stops that wait (`POST /restart/now`). On the
-server's machine the same is `sudo capi server service restart --now`.
+server's machine the same is `sudo capi local restart --now`.
 
 **`capi self-update`, `capi self-update VERSION`, `capi self-update list`** act on **only this
 machine's capi file**, and talk to no server: they download the release from GitHub
@@ -192,21 +201,21 @@ says so (`sudo capi self-update`, or reinstall with `deploy/install.sh`); it nev
 more rights by itself.
 
 On **a machine that runs a server** self-update refuses with "This machine is a server: use
-capi update (backs up and restarts safely)." The machine counts as a server when the running
+capi admin update (backs up and restarts safely)." The machine counts as a server when the running
 binary is the service's (`/opt/capivaraflow/bin/capi`), a `capivaraflow.service`
 unit is installed (`/etc/systemd/system`, `/lib/systemd/system`, `/usr/lib/systemd/system`),
 or a server's database (`capivaraflow.db`) is in `/opt/capivaraflow/data`, in
 `$CAPIVARAFLOW_DATA_DIR` or in the `data` folder beside the binary's `bin` folder.
 
-## This machine: `capi install` and `capi server`
+## This machine: `capi local install` and `capi local`
 
-`sudo capi install` turns this machine into a server: the same as
-`capi server service install` (a systemd service under `/opt/capivaraflow`). `capi server
+`sudo capi local install` turns this machine into a server: the same as
+`capi local install` (a systemd service under `/opt/capivaraflow`). `capi local
 ...` (start, config, migrate, users, keygen, restore, update, service) acts on this machine,
-for the service and for emergencies: `sudo capi server service restart [--now]` restarts it
+for the service and for emergencies: `sudo capi local restart [--now]` restarts it
 (`--now`: without waiting for running work, also when a restart is already waiting);
-`capi server update` is the recovery path, installing a
-release over this machine's binary while the server is down (`sudo capi server update
+`capi local recover` is the recovery path, installing a
+release over this machine's binary while the server is down (`sudo capi local recover
 --install v0.1.29`).
 
 ## Commands
@@ -312,7 +321,7 @@ name, the command lists their ids. Every command has `--help` with examples.
 | `admin users show EMAIL`, `admin users edit EMAIL [--name N] [--email E]` | an account and its workspaces; change its name or e-mail | `GET`/`PATCH /users/{id}` |
 | `admin users disable\|enable EMAIL`, `admin users signout EMAIL` | switch an account off (no sign-in; its sessions and API keys stop; nothing is deleted) and back on; end every session and revoke its API keys | `PATCH /users/{id}`, `POST /users/{id}/signout` |
 | `admin invites`, `admin invites delete ID` | invites to create an account: list, cancel | `GET`/`DELETE /invites` |
-| `admin backups`, `admin backups create\|download NAME\|delete NAME`, `admin backups settings [--schedule CRON\|--off] [--keep N] [--keep-days D]` | the server's backups (administrators), when they are made and how long they are kept; `create` waits until it is done (`--no-wait`). Restoring runs on the server with capivaraflow stopped: `capi server restore FILE` | `/backups` |
+| `admin backups`, `admin backups create\|download NAME\|delete NAME`, `admin backups settings [--schedule CRON\|--off] [--keep N] [--keep-days D]` | the server's backups (administrators), when they are made and how long they are kept; `create` waits until it is done (`--no-wait`). Restoring runs on the server with capivaraflow stopped: `capi local restore FILE` | `/backups` |
 | `admin https`, `admin https set --provider duckdns\|desec --domain NAME [--ip A] [--token-file F]`, `admin https renew`, `admin https off` | HTTPS on a private network (administrators): a name at a DNS service pointed at the server, with a certificate proved through DNS. The token is asked without echo or read from a file, never passed as an argument | `/https` |
 | `admin manifests` | the server's manifests folder and what each file did (administrators); files there are applied like `apply --publish` when they change | `GET /manifests` |
 
@@ -340,13 +349,13 @@ uses API keys, therefore has no command for them:
 |---|---|
 | create or revoke an API key (`POST /api-keys`, `DELETE /api-keys/{id}`) | panel: Settings > API keys |
 | install or remove a node module (`POST /modules`, `DELETE /modules/{m}`) | panel: Settings > Modules |
-| create an account (`POST /users`) or an invite (`POST /invites`) | panel, or `capi server users create` / `capi server users invite` on the server |
-| change your own name or password, or see the tour again (`PATCH /auth/me`, `welcomed`) | panel, or `capi server users` on the server |
-| install an update (`POST /update`) | panel, `capi update` from anywhere (an administrator's key that is not read-only), or `capi server update` on the server |
+| create an account (`POST /users`) or an invite (`POST /invites`) | panel, or `capi local user create` / `capi local user invite` on the server |
+| change your own name or password, or see the tour again (`PATCH /auth/me`, `welcomed`) | panel, or `capi local user` on the server |
+| install an update (`POST /update`) | panel, `capi admin update` from anywhere (an administrator's key that is not read-only), or `capi local recover` on the server |
 
 Invites follow the same rule: making one needs a person (Settings in the panel, or
-`capi server users invite --for NAME --days 7` on the server, which prints the link's path);
-`capi admin invites` lists them and `capi admin invites delete ID` cancels one.
+`capi local user invite --for NAME --days 7` on the server, which prints the link's path);
+`capi admin invite` lists them and `capi admin invite delete ID` cancels one.
 
 `GET /api/v1/routes` lists the routes of every workspace, capivaraflow's own (the
 system workspace, which holds the panel's route) included; instance administrators only.
@@ -360,12 +369,12 @@ same verbs over `/infra/{kind}`.
 
 | Panel action | REST | Command |
 |---|---|---|
-| sign in, sign out, first setup | `POST /auth/login`, `/auth/logout`, `/setup` | `capi login`/`logout` (API key); `capi server users` |
-| profile, password | `GET`/`PATCH /auth/me` | `capi status`, `capi auth whoami`; change: panel only (see above) |
+| sign in, sign out, first setup | `POST /auth/login`, `/auth/logout`, `/setup` | `capi login`/`logout` (API key); `capi local user` |
+| profile, password | `GET`/`PATCH /auth/me` | `capi status`; change: panel only (see above) |
 | API keys | `GET`/`POST /api-keys`, `DELETE /api-keys/{id}` | `ctl keys`; create/revoke: panel only |
-| users | `GET`/`POST /users`, `GET`/`PATCH /users/{id}`, `POST /users/{id}/password`, `/signout` | `ctl users` (list, show, edit, disable, enable, signout); create, new password and the administrator role: panel, or `capi server users` on the server |
-| restart now (a restart waiting for running work) | `POST /restart/now`, `GET /health` | `capi update --now`, `sudo capi server service restart --now` on the server |
-| updates | `GET`/`POST /update`, `GET /update/releases` | `capi update [VERSION]`, `capi update list`, `capi update --auto HH:MM [--days mon-fri]|"CRON"|off|show` (the current context's server; `GET`/`PUT /update/auto`), `capi self-update` (this machine's capi), `capi server update` (recovery on the server's machine) |
+| users | `GET`/`POST /users`, `GET`/`PATCH /users/{id}`, `POST /users/{id}/password`, `/signout` | `ctl users` (list, show, edit, disable, enable, signout); create, new password and the administrator role: panel, or `capi local user` on the server |
+| restart now (a restart waiting for running work) | `POST /restart/now`, `GET /health` | `capi admin update --now`, `sudo capi local restart --now` on the server |
+| updates | `GET`/`POST /update`, `GET /update/releases` | `capi admin update [VERSION]`, `capi admin update list`, `capi admin update --auto HH:MM [--days mon-fri]|"CRON"|off|show` (the current context's server; `GET`/`PUT /update/auto`), `capi self-update` (this machine's capi), `capi local recover` (recovery on the server's machine) |
 | modules | `GET`/`POST /modules`, `DELETE /modules/{m}` | `ctl modules`; install/remove: panel only |
 | workspaces | `GET`/`POST /workspaces` | `ctl workspaces [create]` |
 | members | `GET`/`POST /members`, `PATCH`/`DELETE /members/{u}` | `ctl members [add\|set-role\|rm]` |
@@ -393,7 +402,7 @@ same verbs over `/infra/{kind}`.
 | CSV import, export | `POST /tables/{t}/import`, `GET /export.csv` | `ctl tables import\|export` |
 | apps: list, open the editor, save | `GET`/`POST /apps`, `GET`/`PUT /apps/{id}` | `ctl apps [get]`, `ctl apply` (`app:`) |
 | apps: delete | `DELETE /apps/{id}` | `ctl apps rm` |
-| apps and infrastructure: "Move to…" (another project) | `POST /apps/{id}/move`, `PATCH /infra/{kind}/{name}` (`project`) | `apps move`, `capi <kind> edit NAME --project NAME`, `project:` in a file |
+| apps and infrastructure: "Move to…" (another project) | `POST /apps/{id}/move`, `PATCH /infra/{kind}/{name}` (`project`) | `apps move`, `capi infra <kind> edit NAME --project NAME`, `project:` in a file |
 | the project selector (what the panel shows) | `?projectId=ID` on `GET /workflows`; `?project=ID\|NAME\|none` on `GET /tables`, `/apps`, `/infra/{kind}` | `--project` on the matching list command |
 | apps: personal links (restricted access) | `GET`/`POST /apps/{id}/links`, `DELETE /apps/{id}/links/{link}` | `ctl apps links [create\|rm]` |
 | apps: pictures (media library) | `GET`/`POST /media`, `DELETE /media/{id}` | `ctl media [upload\|rm]` |
@@ -424,7 +433,7 @@ merged in, fields the file leaves out keep their value, and applying the same fi
 changes nothing. `capi diff -f` shows what would change. `project:` (a project's name)
 puts a new resource in that project and moves an existing one there; a file without it
 leaves an existing one where it is. A route with a host takes `tls: auto | manual | off`
-(default `auto`); `capi route show NAME` shows its certificate state (`status.details.tls`).
+(default `auto`); `capi infra route show NAME` shows its certificate state (`status.details.tls`).
 
 ### Health checks, stopping and logs
 
@@ -437,23 +446,23 @@ name: api
 image: ghcr.io/me/api:2
 ports: [8080]
 health:
-  startup:                    # the other checks wait until it passes once;
-    command: [cat, /tmp/started]   # after failureThreshold failures the pod restarts
+  startup:                        # the other checks wait until it passes once;
+    command: [cat, /tmp/started]  # after failureThreshold failures the pod restarts
     periodSec: 2
     failureThreshold: 30
-  readiness:                  # failing pods get no traffic
-    path: /ready              # http (path, port) | tcp (port) | exec (command)
+  readiness:      # failing pods get no traffic
+    path: /ready  # http (path, port) | tcp (port) | exec (command)
     port: 8080
   liveness:                   # a failing pod is restarted
     type: tcp
     port: 8080
-    initialDelaySec: 10       # defaults: 0, period 5, timeout 3, failures 3
-stopSignal: SIGQUIT           # default: the image's STOPSIGNAL, else SIGTERM
-stopTimeoutSec: 30            # grace period before the kill (default 10)
-logMaxSizeMb: 20              # log rotation (default 10 MB x 3 files)
+    initialDelaySec: 10  # defaults: 0, period 5, timeout 3, failures 3
+stopSignal: SIGQUIT      # default: the image's STOPSIGNAL, else SIGTERM
+stopTimeoutSec: 30       # grace period before the kill (default 10)
+logMaxSizeMb: 20         # log rotation (default 10 MB x 3 files)
 logMaxFiles: 5
-progressDeadlineSec: 600      # an update fails when no new pod gets ready for this long
-autoRollback: false           # default true: a failed update goes back to the last
+progressDeadlineSec: 600  # an update fails when no new pod gets ready for this long
+autoRollback: false       # default true: a failed update goes back to the last
                               # revision that completed
 ```
 
@@ -468,14 +477,14 @@ name: nightly-report
 image: ghcr.io/me/report:1
 schedule: "0 3 * * *"
 timeoutSec: 900
-retries: 3            # a failed run is tried again up to 3 times (default 0)
-concurrency: queue    # a scheduled run while one runs: skip (default) | queue | replace
-historyLimit: 100     # runs kept (default 50)
+retries: 3          # a failed run is tried again up to 3 times (default 0)
+concurrency: queue  # a scheduled run while one runs: skip (default) | queue | replace
+historyLimit: 100   # runs kept (default 50)
 ```
 
 - `retries`: a run that fails (non-zero exit, time limit, image or start error) is
   tried again after 10s, 20s, 40s… (doubling, at most 5 minutes). A run stopped by hand
-  is not. Each attempt is its own run (`capi job runs NAME`, the Runs window). Stopping a
+  is not. Each attempt is its own run (`capi infra job runs NAME`, the Runs window). Stopping a
   run that waits for its next attempt cancels the retry.
 - `concurrency` applies to scheduled runs only: `skip` drops the new run, `queue`
   starts it when the current one ends (at most one waits), `replace` stops the runs in
@@ -491,15 +500,15 @@ kind: deployment
 name: api
 image: ghcr.io/me/api:1
 env:
-  MODE: production                            # a plain value
-  DB_PASSWORD: {secret: db, key: password}    # a key of the secret "db"
-  LOG_LEVEL: {config: api, key: level}        # a key of the config "api"
+  MODE: production                          # a plain value
+  DB_PASSWORD: {secret: db, key: password}  # a key of the secret "db"
+  LOG_LEVEL: {config: api, key: level}      # a key of the config "api"
 files:
   - path: /etc/api/config.yaml                # text kept in the definition
     content: |
       level: info
-    mode: "0644"                              # optional, octal; default 0644
-  - path: db-password                         # a bare name: /run/secrets/db-password
+    mode: "0644"       # optional, octal; default 0644
+  - path: db-password  # a bare name: /run/secrets/db-password
     secret: db
     key: password                             # default mode 0400
 ```
@@ -528,40 +537,40 @@ connection for the image's registry, since a login is never sent to another one.
 ## Infrastructure from the terminal
 
 Every kind has its own group with the same verbs, made from the catalog
-(`internal/ctl/resources.go`); `capi <kind> --help` lists a kind's fields and actions.
+(`internal/ctl/resources.go`); `capi infra <kind> --help` lists a kind's fields and actions.
 See [infrastructure.md](infrastructure.md) for the full picture.
 
 | Command | Does |
 |---|---|
-| `capi <kind> list` | the kind's resources with their state and summary; `--project NAME\|none`, `-o yaml\|json` |
-| `capi <kind> show NAME` | its state, reason and details, then its file; `-o yaml` is the file alone |
-| `capi <kind> create NAME` | from flags (one per field: `--image`, `--replicas`, `--memory-mb`…), `--set PATH=VALUE`, `--label K=V`, `--project`, or `-f FILE`; `--dry-run` |
-| `capi <kind> edit NAME` | change only the fields given (the others keep their value); with none, opens `$EDITOR`; `--dry-run` shows the changes |
-| `capi <kind> delete NAME` | delete it (refused while in use); `-y`, `--dry-run` |
-| `capi pod\|deployment logs NAME` | every pod's output, marked with its name; `-f`, `--tail`, `--pod` |
-| `capi pod\|deployment exec NAME -- CMD...` | run a command in a pod and exit with its code; `-it`, `-e`, `-u`, `-w`, `--pod` |
-| `capi pod\|deployment shell NAME` | a terminal in a pod (audited, closed after 30 minutes idle) |
-| `capi pod\|deployment cp SRC DST` | copy files in or out of a pod (`NAME:PATH`) |
-| `capi pod\|deployment\|service port-forward NAME [LOCAL:]PORT` | a local port that reaches it through the server |
-| `capi pod\|deployment\|service request NAME` | an HTTP request from inside (`--path`, `--method`, `--body`, `--port`) |
-| `capi pod\|deployment restart\|stop\|start NAME` | replace its pods; stop and start set `stopped` |
-| `capi pod\|deployment pause\|resume NAME` | freeze its pods where they are, and let them go on (`--pod`) |
-| `capi pod\|deployment signal NAME --signal HUP` | send a signal to its program (`--pod`) |
-| `capi deployment revisions\|rollback NAME` | its versions; go back to one (`--revision N`, default the one before) |
-| `capi route check NAME` | a request through the route as a visitor would (`--path`); for a tcp route, a connection to its service |
-| `capi route create db --protocol tcp --listen-port 30432 --set to.service=postgres --set to.port=5432` | a port of the server that leads to a service (within `routes.tcp_ports`) |
-| `capi route logs NAME` | the requests that came in through it, newest first (`--since 1h`, `--status 5xx`, `--path /api`, `--limit`) |
-| `capi route usage` | requests, errors, bytes and time of each route (`--since`, default 24h) |
+| `capi infra <kind> list` | the kind's resources with their state and summary; `--project NAME\|none`, `-o yaml\|json` |
+| `capi infra <kind> show NAME` | its state, reason and details, then its file; `-o yaml` is the file alone |
+| `capi infra <kind> create NAME` | from flags (one per field: `--image`, `--replicas`, `--memory-mb`…), `--set PATH=VALUE`, `--label K=V`, `--project`, or `-f FILE`; `--dry-run` |
+| `capi infra <kind> edit NAME` | change only the fields given (the others keep their value); with none, opens `$EDITOR`; `--dry-run` shows the changes |
+| `capi infra <kind> delete NAME` | delete it (refused while in use); `-y`, `--dry-run` |
+| `capi infra pod\|deployment logs NAME` | every pod's output, marked with its name; `-f`, `--tail`, `--pod` |
+| `capi infra pod\|deployment exec NAME -- CMD...` | run a command in a pod and exit with its code; `-it`, `-e`, `-u`, `-w`, `--pod` |
+| `capi infra pod\|deployment shell NAME` | a terminal in a pod (audited, closed after 30 minutes idle) |
+| `capi infra pod\|deployment cp SRC DST` | copy files in or out of a pod (`NAME:PATH`) |
+| `capi infra pod\|deployment\|service port-forward NAME [LOCAL:]PORT` | a local port that reaches it through the server |
+| `capi infra pod\|deployment\|service request NAME` | an HTTP request from inside (`--path`, `--method`, `--body`, `--port`) |
+| `capi infra pod\|deployment restart\|stop\|start NAME` | replace its pods; stop and start set `stopped` |
+| `capi infra pod\|deployment pause\|resume NAME` | freeze its pods where they are, and let them go on (`--pod`) |
+| `capi infra pod\|deployment signal NAME --signal HUP` | send a signal to its program (`--pod`) |
+| `capi infra deployment revisions\|rollback NAME` | its versions; go back to one (`--revision N`, default the one before) |
+| `capi infra route check NAME` | a request through the route as a visitor would (`--path`); for a tcp route, a connection to its service |
+| `capi infra route create db --protocol tcp --listen-port 30432 --set to.service=postgres --set to.port=5432` | a port of the server that leads to a service (within `routes.tcp_ports`) |
+| `capi infra route logs NAME` | the requests that came in through it, newest first (`--since 1h`, `--status 5xx`, `--path /api`, `--limit`) |
+| `capi infra route usage` | requests, errors, bytes and time of each route (`--since`, default 24h) |
 | `capi KIND attach NAME --workflow WF`, `capi KIND detach NAME` | hand a resource to a workflow (a step in its draft) or take it back; pod, deployment, service, route, job, volume, secret, config, network |
 | `capi infra orphans` | what workflows let go (kept with no owner) |
-| `capi domain create\|list\|delete NAME` | claim a domain for the workspace; its routes; give it up when no route uses it |
-| `capi job run\|runs\|stop\|logs NAME` | start a run; its runs; stop runs (`--run`); a run's output |
-| `capi volume files\|read\|write\|remove NAME` | list a folder, show, write or remove a file (`--path`) |
-| `capi volume cp SRC DST` | copy files into a volume or out of it (`VOLUME:PATH`); up to `containers.volume_upload_max_mb` |
-| `capi image tag NAME --as NEW`, `capi image prune` | another name for an image; remove images nothing uses (`--all`) |
-| `capi image build -t NAME [FOLDER]` | build `local/NAME` from a folder of this machine (`Dockerfile`, `-f`, `--recipe`, `--build-arg`, `--no-cache`); up to `containers.build_context_max_mb` |
-| `capi build run\|stop\|logs NAME` | build a `build` resource now, stop it, its last output |
-| `capi <kind> events NAME`, `capi infra events` | what happened to one resource; the workspace's events (`-w` keeps watching) |
+| `capi infra domain create\|list\|delete NAME` | claim a domain for the workspace; its routes; give it up when no route uses it |
+| `capi infra job run\|runs\|stop\|logs NAME` | start a run; its runs; stop runs (`--run`); a run's output |
+| `capi infra volume files\|read\|write\|remove NAME` | list a folder, show, write or remove a file (`--path`) |
+| `capi infra volume cp SRC DST` | copy files into a volume or out of it (`VOLUME:PATH`); up to `containers.volume_upload_max_mb` |
+| `capi infra image tag NAME --as NEW`, `capi infra image prune` | another name for an image; remove images nothing uses (`--all`) |
+| `capi infra image build -t NAME [FOLDER]` | build `local/NAME` from a folder of this machine (`Dockerfile`, `-f`, `--recipe`, `--build-arg`, `--no-cache`); up to `containers.build_context_max_mb` |
+| `capi infra build run\|stop\|logs NAME` | build a `build` resource now, stop it, its last output |
+| `capi infra <kind> events NAME`, `capi infra events` | what happened to one resource; the workspace's events (`-w` keeps watching) |
 | `capi infra`, `capi infra status` | the overview: each kind counted by state, the containers, and what does not work and why (`GET /infra/summary`; `-o json`) |
 | `capi infra top` | CPU and memory of each running container (`GET /infra/usage`) |
 | `capi infra containers` | every container, workflow steps' included; `logs`, `exec`, `stop`, `start`, `delete`, `top` |

@@ -11,7 +11,7 @@ import (
 	"capivaraflow/internal/domain"
 )
 
-// capi rooms and the MCP room tools go through the same API.
+// capi room and the MCP room tools go through the same API.
 func TestRoomsCLIAndMCP(t *testing.T) {
 	f := ctlServer(t)
 	ctx := context.Background()

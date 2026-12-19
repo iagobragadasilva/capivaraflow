@@ -14,11 +14,11 @@
 #   as a user:   ~/.capivaraflow/bin/capi, linked from ~/.local/bin/capi
 #
 # Only the binary: capi are enough to manage servers.
-# --server then runs "capi server service install", which keeps everything else in
+# --server then runs "capi local install", which keeps everything else in
 # /opt/capivaraflow too (config, data, the service user's home) plus the systemd
-# units and the master key; "capi server service uninstall --purge" removes it all.
+# units and the master key; "capi local uninstall --purge" removes it all.
 # A machine without systemd (a plain container image) gets the binary and a hint
-# to run "capi server start" in the foreground.
+# to run "capi local run" in the foreground.
 #
 # Everything runs from main, called on the last line, so a download cut short by
 # "curl | sh" never runs half a script.
@@ -48,10 +48,10 @@ Install or upgrade capivaraflow. Without options only the binary is installed
   --version VERSION   release to install (default: the latest)
   --binary PATH       install this binary instead of downloading a release
   --server            also install the service (needs root and systemd); the same as
-                      running "sudo capi server service install" afterwards
-  --uninstall         remove the binary; on a server, use "sudo capi server service uninstall"
+                      running "sudo capi local install" afterwards
+  --uninstall         remove the binary; on a server, use "sudo capi local uninstall"
 
-Service options, with --server (see "capi server service install --help"):
+Service options, with --server (see "capi local install --help"):
   --address ADDR      listen address on first install (default 127.0.0.1)
   --port PORT         port on first install (default 7731)
   --docker            run capivaraflow's containers on Docker
@@ -144,7 +144,7 @@ install_binary() {
 uninstall() {
 	place
 	if [ "$(id -u)" -eq 0 ] && [ -f "$UNIT" ]; then
-		die "capivaraflow runs as a service here: sudo capi server service uninstall [--purge]"
+		die "capivaraflow runs as a service here: sudo capi local uninstall [--purge]"
 	fi
 	if [ -L "$LINK" ]; then rm -f "$LINK"; fi
 	rm -rf "${PREFIX:?}/bin"
@@ -161,7 +161,7 @@ main() {
 		--uninstall) UNINSTALL=1 ;;
 		--address | --port) SERVICE_ARGS="$SERVICE_ARGS $1 ${2:?}"; SERVER=1; shift ;;
 		--docker | --public-ports | --no-start) SERVICE_ARGS="$SERVICE_ARGS $1"; SERVER=1 ;;
-		--purge | --yes) die "$1 is now: sudo capi server service uninstall $1" ;;
+		--purge | --yes) die "$1 is now: sudo capi local uninstall $1" ;;
 		-h | --help) usage ;;
 		*) warn "unknown option $1"; usage 1 ;;
 		esac
@@ -197,17 +197,22 @@ main() {
 
 	if [ "$SERVER" -eq 0 ]; then
 		say "Done. Connect to a server with: capi login https://your-server"
-		[ "$(id -u)" -ne 0 ] || echo "    To run a server here: sudo capi install"
+		[ "$(id -u)" -ne 0 ] || echo "    To run a server here: sudo capi local install"
 		return
 	fi
 	if [ ! -d /run/systemd/system ]; then
 		warn "this machine is not running systemd (a container?), so no service was installed."
 		echo "    Run capivaraflow in the foreground and let the container runtime restart it:"
-		echo "    CAPIVARAFLOW_MASTER_KEY_FILE=/path/to/key capi server start --address 0.0.0.0"
+		echo "    CAPIVARAFLOW_MASTER_KEY_FILE=/path/to/key capi local run --address 0.0.0.0"
 		return
 	fi
 	# shellcheck disable=SC2086 # the options are words on purpose
-	"$PREFIX/bin/capi" server service install $SERVICE_ARGS
+	# Releases before 0.1.52 have "capi server service install" instead.
+	if "$PREFIX/bin/capi" local --help >/dev/null 2>&1; then
+		"$PREFIX/bin/capi" local install $SERVICE_ARGS
+	else
+		"$PREFIX/bin/capi" server service install $SERVICE_ARGS
+	fi
 }
 
 main "$@"

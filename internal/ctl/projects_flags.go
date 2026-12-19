@@ -42,7 +42,7 @@ func projectFlag(cmd *cobra.Command, to *string, what string) {
 
 // appMoveCmd moves a low-code app to another project.
 func appMoveCmd() *cobra.Command {
-	return moveToProjectCmd("app", "/apps", "capi apps")
+	return moveToProjectCmd("app", "/apps", "capi app")
 }
 
 func moveToProjectCmd(kind, path, prefix string) *cobra.Command {

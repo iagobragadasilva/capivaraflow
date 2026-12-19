@@ -51,7 +51,7 @@ always open a step and change it yourself.
 - **Automations:** workflows that start on a schedule, a webhook, a form, a git push or a feed, with conditions, loops, approvals, AI steps and integrations (HTTP, e-mail, chat messages, SSH and more as installable modules; modules can also start workflows from a service's events).
 - **Data:** tables for your own data, kept in a file apart from capivaraflow's database. Workflows write them, apps show them, CSV goes in and out.
 - **Apps:** pages built from blocks (numbers, charts, tables, forms, buttons) bound to your tables and workflows, for your team or for anyone.
-- **Infrastructure:** deployments kept running with health checks and rolling updates, routes with automatic HTTPS (domains, wildcards, `*.localhost`, traffic shared between versions, and a log of every request), TCP routes for databases, scheduled jobs, volumes, secrets and configs, on a built-in container engine with helper containers, pause and limits changed while a pod runs. Every kind is a short YAML file with the same commands (`capi deployment edit api --replicas 3`, `capi apply`, `capi diff`). A workflow can own its infrastructure: its steps declare it and publishing applies it, with what will change shown first; see [docs/infrastructure.md](docs/infrastructure.md).
+- **Infrastructure:** deployments kept running with health checks and rolling updates, routes with automatic HTTPS (domains, wildcards, `*.localhost`, traffic shared between versions, and a log of every request), TCP routes for databases, scheduled jobs, volumes, secrets and configs, on a built-in container engine with helper containers, pause and limits changed while a pod runs. Every kind is a short YAML file with the same commands (`capi infra deployment edit api --replicas 3`, `capi apply`, `capi diff`). A workflow can own its infrastructure: its steps declare it and publishing applies it, with what will change shown first; see [docs/infrastructure.md](docs/infrastructure.md).
 - **Projects and workspaces:** a project gathers the workflows, data, apps and infrastructure of one piece of work, and the panel shows one project or all of them. Workspaces keep teams or people fully apart.
 
 ![An app made of blocks, reading a table. No HTML was written.](docs/images/app.png)
@@ -99,36 +99,36 @@ curl -fsSL https://raw.githubusercontent.com/iagobragadasilva/capivaraflow/main/
 (`CAP_NET_BIND_SERVICE`); it still runs as its own user, without root or sudo. Then set
 `https_addr: ":443"`, `http_addr: ":80"`, `public_host` and `acme` in
 `/opt/capivaraflow/config.yaml` (see `deploy/config.example.yaml`; behind a proxy, also
-its addresses in `trusted_proxies`) and run `sudo capi server service restart`.
+its addresses in `trusted_proxies`) and run `sudo capi local restart`.
 
 Without `--public-ports`, a `config.yaml` that asks for :80 or :443 keeps the service
-from starting: its log (`sudo capi server service logs`) says "listen on :443 … permission
-denied". Run `sudo capi server service install --public-ports` once; later installs and
+from starting: its log (`sudo capi local logs`) says "listen on :443 … permission
+denied". Run `sudo capi local install --public-ports` once; later installs and
 updates keep it. `uninstall --purge` removes it with everything else, so after a clean
 reinstall pass `--public-ports` again.
 
 #### Managing the service
 
 ```bash
-sudo capi server service install            # what --server does; run it again to upgrade
-sudo capi server service start|stop|restart
-capi server service status                  # the service, and whether the API answers
-capi server service logs -f
-sudo capi server service uninstall          # --purge also deletes data, settings and the key
+sudo capi local install            # what --server does; run it again to upgrade
+sudo capi local start|stop|restart
+capi local status                  # the service, and whether the API answers
+capi local logs -f
+sudo capi local uninstall          # --purge also deletes data, settings and the key
 ```
 
 New versions show up in Settings for the administrator, who approves the update, or lets the server install them by itself on a schedule (every day, on chosen days, weekly…). A backup is taken first, and if the new version does not start the previous one comes back.
 
-A server started by a regular user (`capi server start`, no service) keeps everything in `~/.capivaraflow` instead; `--data-dir` or `CAPIVARAFLOW_DATA_DIR` choose another folder.
+A server started by a regular user (`capi local run`, no service) keeps everything in `~/.capivaraflow` instead; `--data-dir` or `CAPIVARAFLOW_DATA_DIR` choose another folder.
 
 #### From source
 
 Go and [bun](https://bun.sh) are needed.
 
 ```bash
-make build                                  # web interface, then dist/capi
-export CAPIVARAFLOW_MASTER_KEY=$(./dist/capi server keygen)   # throwaway key: fine for a first look only
-./dist/capi server start                        # http://127.0.0.1:7731
+make build                                                   # web interface, then dist/capi
+export CAPIVARAFLOW_MASTER_KEY=$(./dist/capi local keygen)  # throwaway key: fine for a first look only
+./dist/capi local run                                     # http://127.0.0.1:7731
 ```
 
 ### An example
@@ -171,15 +171,15 @@ steps:
 Everything the interface does goes through the REST API, so it is also a command:
 
 ```bash
-capi login https://capivaraflow.example.com        # opens the browser; saves the server as a context
-capi status                              # every server you use; * is the one commands act on
-capi workflows
+capi login https://capivaraflow.example.com  # opens the browser; saves the server as a context
+capi status                                  # every server you use; * is the one commands act on
+capi workflow
 capi apply -f order.yaml --publish
-capi workflows run "New order from the website"
-capi executions logs <execution>
+capi workflow run "New order from the website"
+capi workflow execution logs <execution>
 capi export "New order from the website" > order.yaml
-capi explain workflow                    # the file format; "explain types" lists every step
-capi deployment list                     # infrastructure: capi <kind> list|show|create|edit|delete
+capi explain workflow       # the file format; "explain types" lists every step
+capi infra deployment list  # infrastructure: capi infra <kind> list|show|create|edit|delete
 ```
 
 ### From AI agents
@@ -238,7 +238,7 @@ pode abrir um passo e mudar por conta própria.
 - **Automações:** fluxos que começam por agendamento, webhook, formulário, push no git ou feed, com condições, laços, aprovações, passos de IA e integrações (HTTP, e-mail, mensagens de chat, SSH e outras como módulos instaláveis; os módulos também podem iniciar fluxos a partir dos eventos de um serviço).
 - **Dados:** tabelas para os seus dados, em um arquivo separado do banco do capivaraflow. Os fluxos gravam, os apps mostram, e CSV entra e sai.
 - **Apps:** páginas feitas de blocos (números, gráficos, tabelas, formulários, botões) ligados às suas tabelas e fluxos, para a equipe ou para qualquer pessoa.
-- **Infraestrutura:** deployments mantidos no ar com verificação de saúde e atualização gradual, rotas com HTTPS automático (domínios, curingas, `*.localhost`, tráfego dividido entre versões e o registro de cada acesso), rotas TCP para bancos de dados, jobs agendados, volumes, secrets e configs, em um motor de containers embutido com contêineres ajudantes, pausa e limites alterados com o pod rodando. Cada tipo é um arquivo YAML curto com os mesmos comandos (`capi deployment edit api --replicas 3`, `capi apply`, `capi diff`). Um fluxo pode ser dono da sua infraestrutura: os passos a declaram e publicar a aplica, mostrando antes o que vai mudar; veja [docs/infrastructure.md](docs/infrastructure.md).
+- **Infraestrutura:** deployments mantidos no ar com verificação de saúde e atualização gradual, rotas com HTTPS automático (domínios, curingas, `*.localhost`, tráfego dividido entre versões e o registro de cada acesso), rotas TCP para bancos de dados, jobs agendados, volumes, secrets e configs, em um motor de containers embutido com contêineres ajudantes, pausa e limites alterados com o pod rodando. Cada tipo é um arquivo YAML curto com os mesmos comandos (`capi infra deployment edit api --replicas 3`, `capi apply`, `capi diff`). Um fluxo pode ser dono da sua infraestrutura: os passos a declaram e publicar a aplica, mostrando antes o que vai mudar; veja [docs/infrastructure.md](docs/infrastructure.md).
 - **Projetos e workspaces:** um projeto reúne os fluxos, dados, apps e infraestrutura de um trabalho, e o painel mostra um projeto ou todos. Os workspaces mantêm equipes ou pessoas totalmente separadas.
 
 ![Um app feito de blocos, lendo uma tabela. Nenhum HTML foi escrito.](docs/images/app.png)
@@ -286,36 +286,36 @@ O `--public-ports` dá ao serviço só o direito de abrir essas portas baixas
 (`CAP_NET_BIND_SERVICE`); ele continua rodando com o usuário próprio, sem root nem sudo.
 Depois preencha `https_addr: ":443"`, `http_addr: ":80"`, `public_host` e `acme` em
 `/opt/capivaraflow/config.yaml` (veja `deploy/config.example.yaml`; atrás de um proxy,
-também os endereços dele em `trusted_proxies`) e rode `sudo capi server service restart`.
+também os endereços dele em `trusted_proxies`) e rode `sudo capi local restart`.
 
 Sem o `--public-ports`, um `config.yaml` que pede :80 ou :443 impede o serviço de subir: o
-log (`sudo capi server service logs`) diz "listen on :443 … permission denied". Rode
-`sudo capi server service install --public-ports` uma vez; as instalações e atualizações
+log (`sudo capi local logs`) diz "listen on :443 … permission denied". Rode
+`sudo capi local install --public-ports` uma vez; as instalações e atualizações
 seguintes mantêm a permissão. O `uninstall --purge` apaga ela junto com todo o resto, então
 numa reinstalação limpa passe o `--public-ports` de novo.
 
 #### Gerenciando o serviço
 
 ```bash
-sudo capi server service install            # what --server does; run it again to upgrade
-sudo capi server service start|stop|restart
-capi server service status                  # the service, and whether the API answers
-capi server service logs -f
-sudo capi server service uninstall          # --purge also deletes data, settings and the key
+sudo capi local install            # what --server does; run it again to upgrade
+sudo capi local start|stop|restart
+capi local status                  # the service, and whether the API answers
+capi local logs -f
+sudo capi local uninstall          # --purge also deletes data, settings and the key
 ```
 
 Novas versões aparecem em Configurações para o administrador, que aprova a atualização, ou deixa o servidor instalá-las sozinho num horário (todo dia, em dias escolhidos, toda semana…). Um backup é feito antes, e se a versão nova não subir a anterior volta.
 
-Um servidor iniciado por um usuário comum (`capi server start`, sem serviço) guarda tudo em `~/.capivaraflow`; `--data-dir` ou `CAPIVARAFLOW_DATA_DIR` escolhem outra pasta.
+Um servidor iniciado por um usuário comum (`capi local run`, sem serviço) guarda tudo em `~/.capivaraflow`; `--data-dir` ou `CAPIVARAFLOW_DATA_DIR` escolhem outra pasta.
 
 #### A partir do código
 
 É preciso ter Go e [bun](https://bun.sh).
 
 ```bash
-make build                                  # web interface, then dist/capi
-export CAPIVARAFLOW_MASTER_KEY=$(./dist/capi server keygen)   # throwaway key: fine for a first look only
-./dist/capi server start                        # http://127.0.0.1:7731
+make build                                                   # web interface, then dist/capi
+export CAPIVARAFLOW_MASTER_KEY=$(./dist/capi local keygen)  # throwaway key: fine for a first look only
+./dist/capi local run                                     # http://127.0.0.1:7731
 ```
 
 ### Um exemplo
@@ -358,15 +358,15 @@ steps:
 Tudo o que a interface faz passa pela API REST, então também é um comando:
 
 ```bash
-capi login https://capivaraflow.example.com        # abre o navegador; guarda o servidor como um contexto
-capi status                              # todos os servidores que você usa; * é aquele em que os comandos agem
-capi workflows
+capi login https://capivaraflow.example.com  # abre o navegador; guarda o servidor como um contexto
+capi status                                  # todos os servidores que você usa; * é aquele em que os comandos agem
+capi workflow
 capi apply -f order.yaml --publish
-capi workflows run "New order from the website"
-capi executions logs <execution>
+capi workflow run "New order from the website"
+capi workflow execution logs <execution>
 capi export "New order from the website" > order.yaml
-capi explain workflow                    # the file format; "explain types" lists every step
-capi deployment list                     # infrastructure: capi <kind> list|show|create|edit|delete
+capi explain workflow       # the file format; "explain types" lists every step
+capi infra deployment list  # infrastructure: capi infra <kind> list|show|create|edit|delete
 ```
 
 ### Por agentes de IA
@@ -426,7 +426,7 @@ abrir un paso y cambiarlo tú.
 - **Automatizaciones:** flujos que empiezan por horario, webhook, formulario, push en git o feed, con condiciones, bucles, aprobaciones, pasos de IA e integraciones (HTTP, correo, mensajes de chat, SSH y más como módulos instalables; los módulos también pueden iniciar flujos a partir de los eventos de un servicio).
 - **Datos:** tablas para tus datos, en un archivo aparte de la base de capivaraflow. Los flujos las escriben, las apps las muestran, y el CSV entra y sale.
 - **Apps:** páginas hechas de bloques (números, gráficos, tablas, formularios, botones) unidos a tus tablas y flujos, para el equipo o para cualquiera.
-- **Infraestructura:** deployments mantenidos en marcha con comprobaciones de salud y actualización gradual, rutas con HTTPS automático (dominios, comodines, `*.localhost`, tráfico repartido entre versiones y el registro de cada acceso), rutas TCP para bases de datos, jobs programados, volúmenes, secrets y configs, sobre un motor de contenedores integrado con contenedores ayudantes, pausa y límites cambiados con el pod en marcha. Cada tipo es un archivo YAML corto con los mismos comandos (`capi deployment edit api --replicas 3`, `capi apply`, `capi diff`). Un flujo puede ser dueño de su infraestructura: sus pasos la declaran y publicarlo la aplica, mostrando antes lo que va a cambiar; consulta [docs/infrastructure.md](docs/infrastructure.md).
+- **Infraestructura:** deployments mantenidos en marcha con comprobaciones de salud y actualización gradual, rutas con HTTPS automático (dominios, comodines, `*.localhost`, tráfico repartido entre versiones y el registro de cada acceso), rutas TCP para bases de datos, jobs programados, volúmenes, secrets y configs, sobre un motor de contenedores integrado con contenedores ayudantes, pausa y límites cambiados con el pod en marcha. Cada tipo es un archivo YAML corto con los mismos comandos (`capi infra deployment edit api --replicas 3`, `capi apply`, `capi diff`). Un flujo puede ser dueño de su infraestructura: sus pasos la declaran y publicarlo la aplica, mostrando antes lo que va a cambiar; consulta [docs/infrastructure.md](docs/infrastructure.md).
 - **Proyectos y espacios de trabajo:** un proyecto reúne los flujos, datos, apps e infraestructura de un trabajo, y el panel muestra un proyecto o todos. Los espacios de trabajo mantienen equipos o personas totalmente separados.
 
 ![Una app hecha de bloques que lee una tabla. No se escribió HTML.](docs/images/app.png)
@@ -475,36 +475,36 @@ curl -fsSL https://raw.githubusercontent.com/iagobragadasilva/capivaraflow/main/
 (`CAP_NET_BIND_SERVICE`); sigue corriendo con su propio usuario, sin root ni sudo. Después
 rellena `https_addr: ":443"`, `http_addr: ":80"`, `public_host` y `acme` en
 `/opt/capivaraflow/config.yaml` (mira `deploy/config.example.yaml`; detrás de un proxy,
-también sus direcciones en `trusted_proxies`) y ejecuta `sudo capi server service restart`.
+también sus direcciones en `trusted_proxies`) y ejecuta `sudo capi local restart`.
 
 Sin `--public-ports`, un `config.yaml` que pide :80 o :443 impide que el servicio arranque:
-su registro (`sudo capi server service logs`) dice "listen on :443 … permission denied".
-Ejecuta `sudo capi server service install --public-ports` una vez; las instalaciones y
+su registro (`sudo capi local logs`) dice "listen on :443 … permission denied".
+Ejecuta `sudo capi local install --public-ports` una vez; las instalaciones y
 actualizaciones siguientes lo mantienen. `uninstall --purge` lo borra junto con todo lo
 demás, así que en una reinstalación limpia pasa `--public-ports` otra vez.
 
 #### Gestionar el servicio
 
 ```bash
-sudo capi server service install            # what --server does; run it again to upgrade
-sudo capi server service start|stop|restart
-capi server service status                  # the service, and whether the API answers
-capi server service logs -f
-sudo capi server service uninstall          # --purge also deletes data, settings and the key
+sudo capi local install            # what --server does; run it again to upgrade
+sudo capi local start|stop|restart
+capi local status                  # the service, and whether the API answers
+capi local logs -f
+sudo capi local uninstall          # --purge also deletes data, settings and the key
 ```
 
 Las versiones nuevas aparecen en Configuración para el administrador, que aprueba la actualización, o deja que el servidor las instale solo en un horario (cada día, en días elegidos, cada semana…). Antes se hace una copia de seguridad, y si la versión nueva no arranca vuelve la anterior.
 
-Un servidor iniciado por un usuario normal (`capi server start`, sin servicio) guarda todo en `~/.capivaraflow`; `--data-dir` o `CAPIVARAFLOW_DATA_DIR` eligen otra carpeta.
+Un servidor iniciado por un usuario normal (`capi local run`, sin servicio) guarda todo en `~/.capivaraflow`; `--data-dir` o `CAPIVARAFLOW_DATA_DIR` eligen otra carpeta.
 
 #### Desde el código
 
 Hacen falta Go y [bun](https://bun.sh).
 
 ```bash
-make build                                  # web interface, then dist/capi
-export CAPIVARAFLOW_MASTER_KEY=$(./dist/capi server keygen)   # throwaway key: fine for a first look only
-./dist/capi server start                        # http://127.0.0.1:7731
+make build                                                   # web interface, then dist/capi
+export CAPIVARAFLOW_MASTER_KEY=$(./dist/capi local keygen)  # throwaway key: fine for a first look only
+./dist/capi local run                                     # http://127.0.0.1:7731
 ```
 
 ### Un ejemplo
@@ -547,15 +547,15 @@ steps:
 Todo lo que hace la interfaz pasa por la API REST, así que también es un comando:
 
 ```bash
-capi login https://capivaraflow.example.com        # abre el navegador; guarda el servidor como un contexto
-capi status                              # todos los servidores que usas; * es aquel sobre el que actúan los comandos
-capi workflows
+capi login https://capivaraflow.example.com  # abre el navegador; guarda el servidor como un contexto
+capi status                                  # todos los servidores que usas; * es aquel sobre el que actúan los comandos
+capi workflow
 capi apply -f order.yaml --publish
-capi workflows run "New order from the website"
-capi executions logs <execution>
+capi workflow run "New order from the website"
+capi workflow execution logs <execution>
 capi export "New order from the website" > order.yaml
-capi explain workflow                    # the file format; "explain types" lists every step
-capi deployment list                     # infrastructure: capi <kind> list|show|create|edit|delete
+capi explain workflow       # the file format; "explain types" lists every step
+capi infra deployment list  # infrastructure: capi infra <kind> list|show|create|edit|delete
 ```
 
 ### Desde agentes de IA

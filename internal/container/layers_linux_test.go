@@ -156,7 +156,7 @@ func TestLayerEdgeCases(t *testing.T) {
 		}
 	}
 	res, _ = n.RunOnce(ctx, Spec{Image: "test/layers:1", Cmd: []string{"/bin/app", "ls", "/data/su", "/opq", "/data/dev", "/abs"}})
-	suid := "-rwxr-xr-x" // the files' owner is the capivaraflow server users: no set-ID
+	suid := "-rwxr-xr-x" // the files' owner is the capi local user: no set-ID
 	if n.ids.Multi() {
 		suid = "urwxr-xr-x"
 	}

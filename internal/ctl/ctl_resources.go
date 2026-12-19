@@ -166,13 +166,13 @@ func workflowsCmd() *cobra.Command {
 		Short:   "List workflows; create, rename, move, publish, activate, restore and delete them",
 		Long: `Workflows are found by name (any project, case-insensitive) or id. Their steps
 are edited as YAML files: capi export NAME, then capi apply -f FILE.`,
-		Example: `  capi workflows
-  capi workflows create "Daily report" --project Billing
-  capi workflows publish "Daily report" -m "first version"
-  capi workflows deactivate "Daily report"
-  capi workflows versions "Daily report"
-  capi workflows resources "Daily report"
-  capi workflows plan "Daily report"`,
+		Example: `  capi workflow
+  capi workflow create "Daily report" --project Billing
+  capi workflow publish "Daily report" -m "first version"
+  capi workflow deactivate "Daily report"
+  capi workflow versions "Daily report"
+  capi workflow resources "Daily report"
+  capi workflow plan "Daily report"`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return delegate(cmd, listCmd(), []string{"workflows"}, map[string]string{"output": output, "project": projectName})
@@ -210,8 +210,8 @@ func workflowCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create NAME",
 		Short: "Create an empty workflow (steps come from apply or the panel)",
-		Example: `  capi workflows create "Daily report"
-  capi workflows create Sync --project Billing --folder Imports`,
+		Example: `  capi workflow create "Daily report"
+  capi workflow create Sync --project Billing --folder Imports`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -242,9 +242,9 @@ func workflowEditCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "edit NAME",
 		Short: "Change a workflow's name, description or error workflow",
-		Example: `  capi workflows edit "Daily report" --description "Sends the dollar rate at 8:00"
-  capi workflows edit "Daily report" --error-workflow "Alert on failures"
-  capi workflows edit "Daily report" --error-workflow ""`,
+		Example: `  capi workflow edit "Daily report" --description "Sends the dollar rate at 8:00"
+  capi workflow edit "Daily report" --error-workflow "Alert on failures"
+  capi workflow edit "Daily report" --error-workflow ""`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			body := map[string]any{}
@@ -284,7 +284,7 @@ func workflowRenameCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "rename NAME NEW-NAME",
 		Short:   "Rename a workflow",
-		Example: `  capi workflows rename "Daily report" "Morning report"`,
+		Example: `  capi workflow rename "Daily report" "Morning report"`,
 		Args:    cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return patchWorkflow(cmd, args[0], map[string]any{"name": args[1]}, "Renamed")
@@ -315,9 +315,9 @@ func workflowMoveCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "move NAME",
 		Short: "Move a workflow to another project or folder",
-		Example: `  capi workflows move "Daily report" --project Billing
-  capi workflows move "Daily report" --folder Reports
-  capi workflows move "Daily report" --root`,
+		Example: `  capi workflow move "Daily report" --project Billing
+  capi workflow move "Daily report" --folder Reports
+  capi workflow move "Daily report" --root`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -371,8 +371,8 @@ func workflowPublishCmd() *cobra.Command {
 		Long: `Saves the current draft as a new version, the one triggers run. By default
 the workflow is also activated (its schedules, webhooks and other triggers
 start); --no-activate only publishes.`,
-		Example: `  capi workflows publish "Daily report" -m "send at 8:00"
-  capi workflows publish "Daily report" --no-activate`,
+		Example: `  capi workflow publish "Daily report" -m "send at 8:00"
+  capi workflow publish "Daily report" --no-activate`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -408,7 +408,7 @@ func workflowActivateCmd(on bool) *cobra.Command {
 	return &cobra.Command{
 		Use:     use + " NAME",
 		Short:   short,
-		Example: fmt.Sprintf("  capi workflows %s \"Daily report\"", use),
+		Example: fmt.Sprintf("  capi workflow %s \"Daily report\"", use),
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -438,7 +438,7 @@ func workflowVersionsCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "versions NAME",
 		Short:   "List a workflow's published versions",
-		Example: `  capi workflows versions "Daily report"`,
+		Example: `  capi workflow versions "Daily report"`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -489,8 +489,8 @@ func workflowResourcesCmd() *cobra.Command {
 		Long: `Tables and infrastructure its steps name, apps whose blocks call it, and what the
 assistant created in its conversation. MISSING means a step names it but it does not
 exist.`,
-		Example: `  capi workflows resources "Daily report"
-  capi workflows resources "Daily report" -o json`,
+		Example: `  capi workflow resources "Daily report"
+  capi workflow resources "Daily report" -o json`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -534,8 +534,8 @@ func workflowRestoreCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "restore NAME VERSION",
 		Short: "Replace the draft with a published version (publish again to run it)",
-		Example: `  capi workflows restore "Daily report" 3
-  capi workflows publish "Daily report" -m "back to version 3"`,
+		Example: `  capi workflow restore "Daily report" 3
+  capi workflow publish "Daily report" -m "back to version 3"`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -560,7 +560,7 @@ func workflowRestoreCmd() *cobra.Command {
 					return nil
 				}
 			}
-			return fmt.Errorf("%q has no version %s (see: capi workflows versions %q)", wf.Name, args[1], wf.Name)
+			return fmt.Errorf("%q has no version %s (see: capi workflow versions %q)", wf.Name, args[1], wf.Name)
 		},
 	}
 }
@@ -572,7 +572,7 @@ func workflowRemoveCmd() *cobra.Command {
 		Use:     "rm NAME",
 		Aliases: []string{"remove", "delete"},
 		Short:   "Delete a workflow and its executions",
-		Example: `  capi workflows delete "Old import" --yes`,
+		Example: `  capi workflow delete "Old import" --yes`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			d := deleteCmd()
@@ -601,9 +601,9 @@ func executionsCmd() *cobra.Command {
 		Use:     "executions",
 		Aliases: []string{"execution", "exec"},
 		Short:   "List executions; stop a running one",
-		Example: `  capi executions --failed
-  capi executions stop 0193a7c2-...
-  capi executions logs 0193a7c2-...`,
+		Example: `  capi workflow execution --failed
+  capi workflow execution stop 0193a7c2-...
+  capi workflow execution logs 0193a7c2-...`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return delegate(cmd, listCmd(), []string{"executions"}, map[string]string{"output": output,
@@ -617,7 +617,7 @@ func executionsCmd() *cobra.Command {
 	cmd.AddCommand(&cobra.Command{
 		Use:     "stop ID",
 		Short:   "Stop a running execution",
-		Example: `  capi executions stop 0193a7c2-...`,
+		Example: `  capi workflow execution stop 0193a7c2-...`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -688,11 +688,11 @@ func interactionsCmd() *cobra.Command {
 change (kind patch or infra), to run risky steps (run), to answer questions
 (question) or to create a connection (credential). These requests wait on the
 server for up to 30 minutes; answer them here or in the panel.`,
-		Example: `  capi assistant interactions "Daily report"
-  capi assistant interactions approve 0193b1...
-  capi assistant interactions reject 0193b1... -m "keep the old URL"
-  capi assistant interactions answer 0193b1... --answer format=csv --answer day=monday
-  capi assistant interactions approve 0193b1... --connection "Team Telegram"`,
+		Example: `  capi workflow assistant interactions "Daily report"
+  capi workflow assistant interactions approve 0193b1...
+  capi workflow assistant interactions reject 0193b1... -m "keep the old URL"
+  capi workflow assistant interactions answer 0193b1... --answer format=csv --answer day=monday
+  capi workflow assistant interactions approve 0193b1... --connection "Team Telegram"`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -843,10 +843,10 @@ func assistantCmd() *cobra.Command {
 		Long: `Talks to the AI assistant. WORKFLOW (a name or id) is the conversation in that
 workflow's editor; "-" is your conversation with the workspace assistant, the one
 the panel opens from any other screen (apps, tables, infrastructure).`,
-		Example: `  capi assistant "Daily report"
-  capi assistant ask - "Add a chart of orders per day to the Sales app"
-  capi assistant ask "Daily report" "Also send the euro rate" --mode ask
-  capi assistant stop "Daily report"`,
+		Example: `  capi workflow assistant "Daily report"
+  capi workflow assistant ask - "Add a chart of orders per day to the Sales app"
+  capi workflow assistant ask "Daily report" "Also send the euro rate" --mode ask
+  capi workflow assistant stop "Daily report"`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -871,7 +871,7 @@ the panel opens from any other screen (apps, tables, infrastructure).`,
 			printMessages(ms)
 			if len(conv.Pending) > 0 {
 				// Busy too, but it does nothing until someone answers.
-				fmt.Printf("(the assistant waits for your answer to go on: capi assistant interactions %q)\n", wf.Name)
+				fmt.Printf("(the assistant waits for your answer to go on: capi workflow assistant interactions %q)\n", wf.Name)
 			} else if conv.Busy {
 				fmt.Println("(the assistant is working)")
 			}
@@ -929,8 +929,8 @@ func assistantCompactCmd() *cobra.Command {
 model; recent messages stay word for word and every message stays visible.
 The assistant also does this by itself when a conversation nears the
 model's limit.`,
-		Example: `  capi assistant compact "Daily report"
-  capi assistant compact "Daily report" --focus "the table columns we agreed on"`,
+		Example: `  capi workflow assistant compact "Daily report"
+  capi workflow assistant compact "Daily report" --focus "the table columns we agreed on"`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -952,7 +952,7 @@ model's limit.`,
 			if err := c.Do(cmd.Context(), "POST", c.ws(wf.Path+"/conversation/compact"), body, nil); err != nil {
 				return err
 			}
-			fmt.Println("Summarising. See it with: capi assistant", strconvQuote(wf.Name))
+			fmt.Println("Summarising. See it with: capi workflow assistant", strconvQuote(wf.Name))
 			return nil
 		},
 	}
@@ -972,13 +972,13 @@ func assistantAskCmd() *cobra.Command {
 		Long: `Sends a message to the workflow's assistant and waits for it to finish,
 printing its answer. When it stops to ask for approval or answers, the
 requests are printed with their ids; answer them with
-"capi assistant interactions approve|reject|answer ID" from another terminal.
+"capi workflow assistant interactions approve|reject|answer ID" from another terminal.
 
 Modes: plan (talk and propose only), ask (every change needs approval), auto
 (edits the draft freely).`,
-		Example: `  capi assistant ask "Daily report" "Send it at 9 instead of 8"
-  capi assistant ask "Daily report" "Add error handling" --mode auto --no-wait
-  capi assistant ask "Daily report" "Send it at 10, not 9" --replace-last`,
+		Example: `  capi workflow assistant ask "Daily report" "Send it at 9 instead of 8"
+  capi workflow assistant ask "Daily report" "Add error handling" --mode auto --no-wait
+  capi workflow assistant ask "Daily report" "Send it at 10, not 9" --replace-last`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -1019,7 +1019,7 @@ Modes: plan (talk and propose only), ask (every change needs approval), auto
 				return err
 			}
 			if noWait {
-				fmt.Println("Sent. Read the answer with: capi assistant", strconvQuote(wf.Name))
+				fmt.Println("Sent. Read the answer with: capi workflow assistant", strconvQuote(wf.Name))
 				return nil
 			}
 			seen := sent + 1 // the message just sent
@@ -1045,7 +1045,7 @@ Modes: plan (talk and propose only), ask (every change needs approval), auto
 					id := fmt.Sprint(p["id"])
 					if !asked[id] {
 						asked[id] = true
-						fmt.Printf("The assistant waits for you (%v): %s\n  capi assistant interactions approve|reject|answer %s\n\n", p["kind"], interactionSummary(p), id)
+						fmt.Printf("The assistant waits for you (%v): %s\n  capi workflow assistant interactions approve|reject|answer %s\n\n", p["kind"], interactionSummary(p), id)
 					}
 				}
 				if !conv.Busy {
@@ -1055,7 +1055,7 @@ Modes: plan (talk and propose only), ask (every change needs approval), auto
 					return nil
 				}
 				if time.Now().After(deadline) {
-					return fmt.Errorf("the assistant is still working after %s; follow with: capi assistant %s", timeout, strconvQuote(wf.Name))
+					return fmt.Errorf("the assistant is still working after %s; follow with: capi workflow assistant %s", timeout, strconvQuote(wf.Name))
 				}
 				select {
 				case <-ctx.Done():
@@ -1103,7 +1103,7 @@ func sortedKeys[V any](m map[string]V) []string {
 	return keys
 }
 
-// workflowPlanCmd builds `capi workflows plan`: what publishing the draft
+// workflowPlanCmd builds `capi workflow plan`: what publishing the draft
 // would change in the infrastructure its steps declare, changing nothing.
 func workflowPlanCmd() *cobra.Command {
 	var output string
@@ -1114,8 +1114,8 @@ func workflowPlanCmd() *cobra.Command {
 updates or deletes them. plan shows those changes for the current draft, and
 what would be left with no owner, without changing anything (the editor's
 "what will change" before Publish).`,
-		Example: `  capi workflows plan "Shop"
-  capi workflows plan "Shop" -o json`,
+		Example: `  capi workflow plan "Shop"
+  capi workflow plan "Shop" -o json`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()

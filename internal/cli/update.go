@@ -27,7 +27,7 @@ func (c *cli) updateCmd() *cobra.Command {
 		Use:   "update",
 		Short: "Recovery: install a release on this machine's binary while the server is down",
 		Long: "Acts on THIS machine's binary, not through a context: to update a running server, use\n" +
-			"\"capi update\" (it backs up and restarts safely). This is for recovery, and for the\n" +
+			"\"capi admin update\" (it backs up and restarts safely). This is for recovery, and for the\n" +
 			"capivaraflow-update service.\n\n" +
 			"Without flags, prints the installed and the latest release.\n" +
 			"--install VERSION (or \"latest\") replaces this binary with that release, after checking its SHA-256.\n" +
@@ -107,7 +107,7 @@ func (c *cli) updateCmd() *cobra.Command {
 			}
 			fmt.Printf("installed: %s\nlatest:    %s (%s)\n", app.Version, r.Version, r.URL)
 			if update.Valid(app.Version) && update.Compare(r.Version, app.Version) > 0 {
-				fmt.Println("A new release is available: capi server update --install latest")
+				fmt.Println("A new release is available: capi local recover --install latest")
 			}
 			return nil
 		},

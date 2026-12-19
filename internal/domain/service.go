@@ -303,7 +303,7 @@ func desiredView(s Service) any {
 }
 
 // hostAccess refuses, outside the system workspace, what reaches the server
-// itself: its folders (a container's root is the capivaraflow server users there, so it
+// itself: its folders (a container's root is the capi local user there, so it
 // would read capivaraflow's database and other workspaces' files) and its network
 // (capivaraflow's own API and every port on 127.0.0.1). An empty workspace is a
 // definition not yet placed in one.

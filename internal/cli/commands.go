@@ -49,7 +49,7 @@ func (c *cli) serve(parent context.Context) error {
 				fmt.Fprintf(os.Stderr, "%s: %s: %s\n", f, level, p)
 			}
 			if bad > 0 {
-				return fmt.Errorf("fix %s and start again (check it with: capivaraflow server config validate %s)", f, f)
+				return fmt.Errorf("fix %s and start again (check it with: capi local config validate %s)", f, f)
 			}
 		}
 	}
@@ -101,7 +101,7 @@ func (c *cli) userCmd() *cobra.Command {
 		Long: `Works on this server's database directly, without signing in: creating the
 first account, a new password or the administrator role for someone locked
 out, switching an account off. Run it on the server, as root or the service
-user. From anywhere else, "capi admin users" does the day-to-day through the API.`}
+user. From anywhere else, "capi admin user" does the day-to-day through the API.`}
 	var email, name string
 	var admin bool
 	create := &cobra.Command{
@@ -169,7 +169,7 @@ user. From anywhere else, "capi admin users" does the day-to-day through the API
 For when a password was lost or mistyped: there is no reset by e-mail. The
 password is asked twice without showing it, or comes from
 CAPIVARAFLOW_NEW_PASSWORD. Run it on the server, as root or the service user.`,
-		Example: `  sudo capi server users password --email ana@example.com`,
+		Example: `  sudo capi local user password --email ana@example.com`,
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if strings.TrimSpace(pwEmail) == "" {
@@ -221,8 +221,8 @@ CAPIVARAFLOW_NEW_PASSWORD. Run it on the server, as root or the service user.`,
 (no e-mail is sent): whoever opens it on this server's address chooses a
 password and gets an account with a workspace of their own. The link works
 once and until it expires. Administrators can also make and cancel invites
-in the panel (Settings); capi admin invites lists and cancels them.`,
-		Example: `  capi server users invite --for "Mom" --days 7`,
+in the panel (Settings); capi admin invite lists and cancels them.`,
+		Example: `  capi local user invite --for "Mom" --days 7`,
 		Args:    cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if strings.TrimSpace(label) == "" {

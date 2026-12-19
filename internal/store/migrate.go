@@ -68,7 +68,7 @@ func refuseOldSchema(ctx context.Context, m *migrate.Migrator) error {
 	for _, mg := range applied {
 		if mg.Name < firstMigration {
 			return fmt.Errorf("this database was made by capivaraflow v0.1.44 or older (migration %s), whose schema this version replaced; "+
-				"install this version on an empty data directory (capi server service uninstall --purge, then install again)", mg.String())
+				"install this version on an empty data directory (capi local uninstall --purge, then install again)", mg.String())
 		}
 	}
 	return nil

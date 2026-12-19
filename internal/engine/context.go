@@ -322,7 +322,7 @@ func (c *nodeContext) ProjectID() string {
 
 // Docker connects to the daemon named by the step's Docker connection (type
 // dockerHost). Without one it uses the local socket, which works only when
-// the operating system lets the capivaraflow server users reach it: access is granted by
+// the operating system lets the capi local user reach it: access is granted by
 // the connection or by the host, not by an capivaraflow switch.
 func (c *nodeContext) Docker() (*docker.Client, error) {
 	host := ""

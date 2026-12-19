@@ -21,9 +21,9 @@ func appLinksCmd() *cobra.Command {
 whoever holds one of its personal links. Each person gets their own link, with
 no account or password, and one can be taken back without touching the others.
 The link is printed once, when it is made: only a hash of its key is stored.`,
-		Example: `  capi apps links orders
-  capi apps links create orders --for "Maria"
-  capi apps links delete orders 01a2...`,
+		Example: `  capi app links orders
+  capi app links create orders --for "Maria"
+  capi app links delete orders 01a2...`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -52,7 +52,7 @@ The link is printed once, when it is made: only a hash of its key is stored.`,
 		Use:     "create APP --for NAME",
 		Aliases: []string{"new", "add"},
 		Short:   "Make a personal link for one person (printed once)",
-		Example: `  capi apps links create orders --for "Maria"`,
+		Example: `  capi app links create orders --for "Maria"`,
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()

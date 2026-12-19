@@ -9,7 +9,7 @@ import (
 )
 
 // Schedules as people write and read them: days of the week in words for
-// "capi update --auto HH:MM --days ...", and a cron line said in plain words.
+// "capi admin update --auto HH:MM --days ...", and a cron line said in plain words.
 
 var dayNames = []string{"sun", "mon", "tue", "wed", "thu", "fri", "sat"}
 

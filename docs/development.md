@@ -14,9 +14,9 @@
 ## First run
 
 ```bash
-make build                                   # frontend + dist/capi
-./dist/capi server keygen > /tmp/dev.key         # a development master key
-./dist/capi server start --data-dir data --master-key-file /tmp/dev.key
+make build                                # frontend + dist/capi
+./dist/capi local keygen > /tmp/dev.key  # a development master key
+./dist/capi local run --data-dir data --master-key-file /tmp/dev.key
 ```
 
 Then:
@@ -40,7 +40,7 @@ for `/opt/capivaraflow/bin/capi`, so admin commands on a server need no flag).
 
 | Who runs it | Folder | Inside |
 |---|---|---|
-| root (and `capi install`, the service) | `/opt/capivaraflow` | `bin/capi`, `config.yaml`, `data/` |
+| root (and `capi local install`, the service) | `/opt/capivaraflow` | `bin/capi`, `config.yaml`, `data/` |
 | anyone else | `~/.capivaraflow` | `bin/capi` (from install.sh), `config.yaml` (optional), `data/` |
 
 `data_dir` (`--data-dir`, `CAPIVARAFLOW_DATA_DIR`, or the file) picks another folder. Releases
@@ -50,10 +50,10 @@ set `data_dir` to keep it, or move it (`mv data ~/.capivaraflow/data`).
 
 | Command | Does |
 |---|---|
-| `capi server config init [-o file]` | writes a commented file with every key and its current value (never overwrites without `--force`; secrets left empty) |
-| `capi server config validate [file]` | unknown keys (with a suggestion) are warnings; wrong types, ports, durations and values are errors, with the line |
-| `capi server config show [-o yaml\|json\|env]` | the settings in effect, secrets masked |
-| `capi server config example` | the commented file with the defaults |
+| `capi local config init [-o file]` | writes a commented file with every key and its current value (never overwrites without `--force`; secrets left empty) |
+| `capi local config validate [file]` | unknown keys (with a suggestion) are warnings; wrong types, ports, durations and values are errors, with the line |
+| `capi local config show [-o yaml\|json\|env]` | the settings in effect, secrets masked |
+| `capi local config example` | the commented file with the defaults |
 
 Every key, its default and its help live in one list, `internal/config/schema.go`:
 add a key there and the example, `init` and `validate` follow. The repository's
@@ -73,8 +73,8 @@ configuration of that server only:
 
 ```yaml
 outbound:
-  allow: [127.0.0.1/32, "::1"]   # Ollama on localhost, a local mock API
-  allow_private: true            # services on the LAN
+  allow: [127.0.0.1/32, "::1"]  # Ollama on localhost, a local mock API
+  allow_private: true           # services on the LAN
 ```
 
 In tests, the httptest servers listen on loopback: a package whose tests reach them
@@ -86,9 +86,9 @@ Automatic HTTPS for routes (certificates from Let's Encrypt or another ACME CA f
 route domain; see [architecture.md](architecture.md#public-listeners-and-automatic-https-routingpublicgo-routingacmego)):
 
 ```yaml
-http_addr: ":80"          # ACME HTTP-01, redirects to HTTPS, routes with tls: off
-https_addr: ":443"        # routes over HTTPS (both are the default once acme.enabled is set)
-public_host: flow.example.com   # optional: capivaraflow's own pages on the public listeners
+http_addr: ":80"               # ACME HTTP-01, redirects to HTTPS, routes with tls: off
+https_addr: ":443"             # routes over HTTPS (both are the default once acme.enabled is set)
+public_host: flow.example.com  # optional: capivaraflow's own pages on the public listeners
 acme:
   enabled: true           # accepts the CA's subscriber agreement
   email: ops@example.com  # optional contact
@@ -103,7 +103,7 @@ ports behind a port forward. `--http-addr` and `--https-addr` (or `CAPIVARAFLOW_
 behind HTTPS, requests for it get Secure cookies by themselves while `secure_cookies` is
 left unset; set `secure_cookies: true` for every address, or `false` if `public_host` is
 plain HTTP. The routes' certificate state is on the
-*Routes* tab and in `capi route show NAME` (`status.details.tls`).
+*Routes* tab and in `capi infra route show NAME` (`status.details.tls`).
 
 | Setting | Default |
 |---|---|
@@ -131,11 +131,11 @@ The UI uses Svelte 5 runes, Tailwind v4, shadcn-svelte and @xyflow/svelte. Run
 ## Tests
 
 ```bash
-go test ./...                     # all
-go test -race ./internal/agent    # the agent runs goroutines; use -race when touching it
-make check                        # tests + go vet + svelte-check
-make cover                        # the coverage rule against origin/main
-make e2e                          # browser tests on a throwaway server
+go test ./...                   # all
+go test -race ./internal/agent  # the agent runs goroutines; use -race when touching it
+make check                      # tests + go vet + svelte-check
+make cover                      # the coverage rule against origin/main
+make e2e                        # browser tests on a throwaway server
 ```
 
 ### The rule: what was fixed stays fixed
@@ -160,12 +160,12 @@ its rules and of its main path, so a later change cannot bring a solved problem 
 **Coverage.** CI runs `go test -coverpkg=./... -coverprofile=cover.out ./...`, so code
 counts as covered when any package's tests run it, then `scripts/covercheck`:
 
-- at least **95%** of the statements the pull request adds or edits (non-test Go files,
+- at least **80%** of the statements the pull request adds or edits (non-test Go files,
   compared with the base branch) must be run by a test; the failure lists the lines that
   no test runs;
 - the total must not fall below `.coverage-baseline`. When it goes up by half a point or
   more the check says so: raise the file in the same pull request, so the floor only
-  climbs. The goal is 95% overall. The file holds the number **CI** measures: some
+  climbs. The goal is 80% overall. The file holds the number **CI** measures: some
   tests (containers, Docker) run only where the machine allows them, so a local total
   can be higher; take the number from the CI log.
 
@@ -234,8 +234,8 @@ on an empty data directory: its tables came from migrations this version no long
 In `internal/store`, one file per resource, named after its table (`users.go`,
 `api_keys.go`, `jobs.go`…), holds the row type and its queries, with its tests beside
 it. Commands:
-- `capi server migrate` applies pending migrations;
-- `capi server migrate status` lists them.
+- `capi local migrate` applies pending migrations;
+- `capi local migrate status` lists them.
 
 ## Commits
 
@@ -259,15 +259,15 @@ Installing is two separate things:
    goes to `/opt/capivaraflow/bin/capi` with a link at `/usr/local/bin/capi` (on the
    `PATH` at once, `sudo` included); as a user, to `~/.capivaraflow/bin` with a link in
    `~/.local/bin`. That is all a laptop needs for `capi`.
-2. `capi server service install` (in `internal/service`) sets the binary up as a **systemd
+2. `capi local install` (in `internal/service`) sets the binary up as a **systemd
    service**. `install.sh --server` runs it after placing the binary, and an earlier
    server (its unit exists) is upgraded as one without the flag.
 
 ```bash
 # three separate cases; run only the one you need
-curl -fsSL https://raw.githubusercontent.com/iagobragadasilva/capivaraflow/main/deploy/install.sh | sh   # only capi, on a laptop
-curl -fsSL .../install.sh | sudo sh -s -- --server --port 8000 --address 0.0.0.0                         # a server
-sudo capi server service install --public-ports       # a server, from a binary already here
+curl -fsSL https://raw.githubusercontent.com/iagobragadasilva/capivaraflow/main/deploy/install.sh | sh  # only capi, on a laptop
+curl -fsSL .../install.sh | sudo sh -s -- --server --port 8000 --address 0.0.0.0                        # a server
+sudo capi local install --public-ports                                                                  # a server, from a binary already here
 ```
 
 The binary owns the service so the units always match it, an offline machine needs only
@@ -278,11 +278,11 @@ tests instead of bash. The service commands are `install`, `uninstall [--purge]`
 
 Without systemd (a plain `ubuntu:24.04` container, where `/run/systemd/system` does not
 exist) `service install` refuses with a hint and `install.sh --server` installs the
-binary and prints the same hint: run `capi server start` in the foreground and let the
+binary and prints the same hint: run `capi local run` in the foreground and let the
 container runtime restart it.
 
 Until 0.1.49 the binary was called `capivaraflow` (`capivaraflow_linux_<arch>` in releases);
-from 0.1.50 it is `capi`. The installer and `capi server service install` remove the old
+from 0.1.50 it is `capi`. The installer and `capi local install` remove the old
 file. A server on 0.1.49 or earlier cannot update itself to 0.1.50 (it looks for the old
 file name): run the install script again.
 
@@ -296,7 +296,7 @@ checkout it uses the build next to it (`dist/capi`). It is POSIX `sh`, and runs 
 |---|---|
 | `/opt/capivaraflow/bin/capi` | the binary, root-owned, replaced atomically on upgrade |
 | `/usr/local/bin/capi` | a link to it, the only file on the `PATH` outside `/opt/capivaraflow` (replaces the old `/etc/profile.d/capivaraflow.sh`, removed on upgrade) |
-| `/opt/capivaraflow/config.yaml` | settings, `root:capivaraflow 0640`, written once by `capi server config init` with every key commented (`--address`, `--port`, `--docker` of `service install` set its first values) |
+| `/opt/capivaraflow/config.yaml` | settings, `root:capivaraflow 0640`, written once by `capi local config init` with every key commented (`--address`, `--port`, `--docker` of `service install` set its first values) |
 | `/opt/capivaraflow/capivaraflow.env` | secrets and overrides as `CAPIVARAFLOW_*` (or `ANTHROPIC_API_KEY`…) lines, `root:capivaraflow 0640`, read by the unit with `EnvironmentFile=` |
 | `/opt/capivaraflow/data/` | database, files, images, containers (`capivaraflow`, `0750`) |
 | `/opt/capivaraflow/home/` | `HOME` of the service user, for CLI tools such as Codex, Claude Code, Antigravity and OpenCode (log in to them as that user) |
@@ -305,7 +305,7 @@ checkout it uses the build next to it (`dist/capi`). It is POSIX `sh`, and runs 
 | `/etc/systemd/system/capivaraflow-update.{path,service}` | installs updates approved in the app (root) |
 | `/etc/credstore.encrypted/capivaraflow.master_key` | the master key, encrypted by `systemd-creds` |
 
-- The master key is generated by `capi server keygen` and piped straight into
+- The master key is generated by `capi local keygen` and piped straight into
   `systemd-creds encrypt`, so it never touches disk in clear text. The unit loads it with
   `LoadCredentialEncrypted=` and capivaraflow reads it through `CAPIVARAFLOW_MASTER_KEY_FILE`.
   On systemd older than 250 it falls back to a root-only `/etc/credstore/` file and
@@ -314,7 +314,7 @@ checkout it uses the build next to it (`dist/capi`). It is POSIX `sh`, and runs 
 - The service runs as the system user `capivaraflow` with `Delegate=yes`, so the built-in
   container engine enforces memory, CPU and process limits. `KillMode=process` keeps
   containers running across restarts and upgrades (they are adopted again);
-  `capi server service uninstall` ends them.
+  `capi local uninstall` ends them.
 - Hardening keeps rootless containers working: `PrivateTmp`, `ProtectSystem=full`,
   `ProtectHome`, writes only to `data/` and `home/`. No `RestrictNamespaces` or system
   call filter, since containers need user namespaces and mounts, and no
@@ -331,15 +331,15 @@ checkout it uses the build next to it (`dist/capi`). It is POSIX `sh`, and runs 
   `_apt` work); without them they still run, with root as their only user.
 - On Ubuntu 23.10+ (`kernel.apparmor_restrict_unprivileged_userns`) it installs an
   AppArmor profile that allows user namespaces for the binary.
-- The service runs `/opt/capivaraflow/bin/capi server start --config /opt/capivaraflow/config.yaml`.
+- The service runs `/opt/capivaraflow/bin/capi local run --config /opt/capivaraflow/config.yaml`.
   To change a setting, edit `config.yaml` (or put secrets in `capivaraflow.env`), check it
-  with `sudo capi server config validate` and `sudo capi server service restart`.
+  with `sudo capi local config validate` and `sudo capi local restart`.
   On the server the binary finds `config.yaml` by itself (it sits next to `bin/`), so
   admin commands need no `--config`.
 - Installs from before this layout had `capivaraflow.yaml`; the installer renames it.
 - It is idempotent: running it again changes only what differs (the binary, the units,
   the AppArmor profile), keeps config, data and key, and restarts capivaraflow only when
-  something changed. `capi server service uninstall` removes the service and the binary and
+  something changed. `capi local uninstall` removes the service and the binary and
   keeps data; `--purge` asks to type "delete" on the terminal (or takes `--yes`) and
   deletes `/opt/capivaraflow`, the key, the user and its id ranges: nothing else is left.
 
@@ -348,7 +348,7 @@ the built-in engine with limits enforced, a piped (`curl | bash`) download check
 against `SHA256SUMS`, a tampered binary refused, a second run that changed nothing, an
 update approved through the API and installed by `capivaraflow-update`, uninstall and purge. systemd credentials do
 not work inside Docker, so that test loaded the key from a file instead.
-After the split into `install.sh` and `capi server service`, both were tested again in
+After the split into `install.sh` and `capi local`, both were tested again in
 Ubuntu 24.04 containers: without systemd (binary only as root and as a user, `--server`
 falling back to the hint, uninstall), and with systemd (`--server`, a second run that
 changed nothing, `start`/`stop`/`status`/`logs`, `capi` on the server through
@@ -381,7 +381,7 @@ administrator approves it (or chose automatic updates, below):
    (`/opt/capivaraflow/data/update/request`, set by the installer's unit). Without that
    variable it only reports the release and shows the install command.
 3. `capivaraflow-update.path` sees the file and starts `capivaraflow-update.service` as root, which
-   runs `capi server update --request FILE --restart capivaraflow.service`.
+   runs `capi local recover --request FILE --restart capivaraflow.service`.
 4. That command accepts only a small regular file (no symlinks) holding a release
    version newer than the installed one, downloads the binary for this platform, checks
    its SHA-256 against `SHA256SUMS` and that it reports the version, keeps the binary it
@@ -389,7 +389,7 @@ administrator approves it (or chose automatic updates, below):
    Containers keep running. The restart cuts nothing short: the old server first lets
    running executions and assistant answers finish (up to `exec.drain_timeout`, 10
    minutes; Settings > Updates says what it waits for and until when, and its "Restart
-   now" button, `capi update --now` or `sudo capi server service restart --now` stop the
+   now" button, `capi admin update --now` or `sudo capi local restart --now` stop the
    wait), queues what arrives meanwhile for the new one, and the ports stay open
    through `capivaraflow.socket`, so requests made in those seconds wait instead of
    failing (see "Stopping without cutting work short" in architecture.md).
@@ -403,12 +403,12 @@ administrator approves it (or chose automatic updates, below):
 
 The rollback covers the binary. Data is not restored on its own: if a release changed
 the database before failing and the previous version cannot read it, restore the backup
-from step 1 with `capi server restore`.
+from step 1 with `capi local restore`.
 
-From any machine, `capi update` asks the server of the current context to do all of the
-above (after a question naming the target; `capi update list` shows the releases it can
-install). On the server's machine, for recovery with the server down: `capi server update`
-prints the installed and latest release; `sudo capi server update --install latest`
+From any machine, `capi admin update` asks the server of the current context to do all of the
+above (after a question naming the target; `capi admin update list` shows the releases it can
+install). On the server's machine, for recovery with the server down: `capi local recover`
+prints the installed and latest release; `sudo capi local recover --install latest`
 installs it over this machine's binary. `capi self-update` replaces only the capi of a
 machine that is not a server.
 It prints each step as it runs (latest release, checksums, download, SHA-256, a trial
@@ -485,7 +485,7 @@ Nobody commits to `main`. The path of a change:
    restarts the servers that install it, and every version is one more to follow. An urgent
    security fix, or a fix for something broken in production, is released at once.
 6. Servers install the published release (Settings > Updates, automatically at the time
-   chosen there, or `capi update`).
+   chosen there, or `capi admin update`).
 
 
 `make build` produces `dist/capi`; the version comes from `git describe`

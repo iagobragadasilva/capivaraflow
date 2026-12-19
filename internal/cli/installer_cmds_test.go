@@ -8,8 +8,8 @@ import (
 )
 
 // Every command the service installer runs on the binary exists, as the
-// command it means: "capi config" is a kind of infrastructure, so the
-// installer must say "capi server config".
+// command it means: "capi infra config" is a kind of infrastructure, so the
+// installer must say "capi local config".
 func TestInstallerCommandsExist(t *testing.T) {
 	root := newRoot()
 	for _, args := range [][]string{service.CmdConfigInit, service.CmdConfigValidate, service.CmdConfigShow, service.CmdKeygen} {

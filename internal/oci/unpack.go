@@ -142,7 +142,7 @@ func (u *unpacker) entry(hdr *tar.Header, body io.Reader) error {
 		mode |= fs.ModeSticky
 	}
 	if !u.chown {
-		// Files stay owned by the capivaraflow server users: never make them set-ID.
+		// Files stay owned by the capi local user: never make them set-ID.
 		mode &^= fs.ModeSetuid | fs.ModeSetgid
 	}
 	switch hdr.Typeflag {
@@ -449,7 +449,7 @@ func (u *unpacker) finish() error {
 				mode |= fs.ModeSetgid
 			}
 		} else {
-			// The capivaraflow server users owns the files: it must be able to read
+			// The capi local user owns the files: it must be able to read
 			// the layer (hard links, builds) and remove it.
 			mode |= 0o700
 		}

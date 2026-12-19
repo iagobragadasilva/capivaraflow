@@ -10,7 +10,7 @@ capivaraflow ships as one Go binary (`CGO_ENABLED=0`). The same process serves:
 Nothing runs as a separate service.
 
 ```
-                    ┌─────────────────────────── capi server start ───────────────────────────┐
+                    ┌─────────────────────────── capi local run ───────────────────────────┐
  browser ── HTTP ──▶│ api (chi) ──▶ domain/store ◀── engine (queue + worker goroutines)   │
    ▲   SSE ◀────────│    │              ▲                 ▲        │                       │
    │                │    ▼              │                 │        ▼                       │
@@ -128,7 +128,7 @@ A restart (an update, a changed setting) loses nothing that can finish:
   itself, how many executions (`running`) and assistant answers (`answering`) are left and
   `until` when it waits at the latest (the version and the database are kept to the same
   callers; without a session an unknown route answers 401 like a protected one). A second
-  signal, an administrator's `POST /restart/now` (the panel's "Restart now", `capi update
+  signal, an administrator's `POST /restart/now` (the panel's "Restart now", `capi admin update
   --now`; `Engine.StopWaiting`), or the limit cuts what is still running (failed as
   interrupted on the next start). An execution paused in a wait step is not waited for:
   waits live in memory and still end with the process. Nor is an assistant answer waiting
@@ -161,7 +161,7 @@ Pauses do not wait (time has passed, the approval is taken as given), called
 workflows are checked too, and error workflows are not started. `domain.PlanOf`
 reads the plan from the step runs (per step: `change` with its changes, `none`,
 `skipped` or `error`) and the store attaches it to the execution it returns, so the
-API, `capi workflows run --check`, the assistant's `run_workflow` (`check: true`, no
+API, `capi workflow run --check`, the assistant's `run_workflow` (`check: true`, no
 approval needed) and the editor's plan panel show the same thing. A check run is an
 ordinary execution in the history, flagged `check`.
 
@@ -277,7 +277,7 @@ services) through `container.Engine`. Two implementations, picked by `container_
     then `pivot_root`, fresh `/proc`, a minimal `/dev`; `/etc/hostname`, `hosts` and
     `resolv.conf` are bind-mounted from the container's directory, so they never land
     in a layer;
-  - users mapped like rootless Podman: the capivaraflow server users is root inside, and, when the
+  - users mapped like rootless Podman: the capi local user is root inside, and, when the
     user has a range in `/etc/subuid` and `/etc/subgid` and `newuidmap`/`newgidmap`
     (package `uidmap`) are installed, container users 1..N are that range. Init starts
     paused, the engine maps the range, then lets it go; init then executes itself once
@@ -326,14 +326,14 @@ services) through `container.Engine`. Two implementations, picked by `container_
     Containers keep their address across capivaraflow restarts; init keeps `eth0` open and
     hands it over again when the container is adopted.
   **Exec** (`exec_linux.go`, `POST /containers/{id}/exec`, `POST /infra/{kind}/{name}/exec`,
-  `capi <kind> exec`, `capi infra containers exec`):
+  `capi infra <kind> exec`, `capi infra containers exec`):
   the engine sends init the command with three pipes (stdin, stdout, stderr) over
   `ctl.sock`; init, already inside the namespaces and root filesystem, starts it as the
   container's user (or the one asked for) and reports the exit code. Init's reaper hands
   those children's statuses to the waiting request. Closing the request kills the
   command's process group.
   **Terminal** (`pty_linux.go`, `GET /containers/{id}/shell` or `/infra/{kind}/{name}/shell` over a WebSocket,
-  `capi <kind> shell`, `capi infra containers exec -it`, the Terminal item of the
+  `capi infra <kind> shell`, `capi infra containers exec -it`, the Terminal item of the
   Infrastructure page): the engine opens a pseudo-terminal, keeps the master and sends
   init the other end as the command's three files; init starts the command as the leader
   of a new session with that terminal as its controlling one, so a shell has job control
@@ -407,7 +407,7 @@ row: images live in the store's files); without it, when it was stored. Each rem
 is an event (kind `image`, reason `ImageRemoved`) in every workspace with
 infrastructure, and an audit entry `image.gc` by the system. Administrators can remove
 every unused image at once (the image kind's `prune` action: `POST /infra/image/actions/prune`,
-the button on the Images tab, `capi image prune`), audited as `image.prune`. Docker keeps
+the button on the Images tab, `capi infra image prune`), audited as `image.prune`. Docker keeps
 its own images (`docker image prune`).
 
 Pods, deployments and jobs choose a `network`: `default` (the workspace's network,
@@ -442,14 +442,14 @@ and both become the same `build.Plan`. `Native.Build` runs it:
 Builds reach the product two ways:
 
 - **Builds** (`kind: build`; `domain.ImageBuild`, table `image_builds`; the *Builds* tab,
-  `capi build`):
+  `capi infra build`):
   a recipe or Dockerfile, an optional build context (a folder of one of the workspace's
   volumes) and args. Saving one builds it in the background when the
   definition's hash changed, one build at a time, keeping a live log; the outcome
   (status, image ID, the log's end, steps and cached steps) is stored on the definition.
   The image is `local/<name>:latest`; names are unique on the server since images are
   shared. Builds cut short by a restart are marked failed on start.
-- **Uploads** (`POST /images/build`, `capi image build`): the terminal sends
+- **Uploads** (`POST /images/build`, `capi infra image build`): the terminal sends
   a folder as a gzip tar (honouring `.dockerignore`) with the Dockerfile or recipe; the
   build output streams back as text and ends with a `result:` line.
 
@@ -466,7 +466,7 @@ is the one place that changes anything: `List`, `Get`, `Create`, `Edit`, `Delete
 implementation (`kind_workload.go`: pods, deployments and services;
 `kind_route_job.go`: routes and jobs; `kind_store.go`: volumes, secrets, configs and
 networks; `kind_image.go`: images and builds). The page, the generic REST routes
-(`/infra/{kind}…`), `capi <kind> <verb>`, `capi apply`, MCP and the assistant all call
+(`/infra/{kind}…`), `capi infra <kind> <verb>`, `capi apply`, MCP and the assistant all call
 it, so each path gets the same checks and side effects (project checked, references
 checked, router and schedules reloaded, audit). A workflow is never needed to keep it
 running. A resource created without a project stays in no project (`infra.WithProject`
@@ -524,7 +524,7 @@ running:
   what changed; rollout state). The last 10 are kept; a definition that comes back
   replaces its older entry under a new number, as Kubernetes reuses a ReplicaSet.
   The `rollback` action (`POST /infra/deployment/{name}/actions/rollback`,
-  `capi deployment rollback`) applies an older revision's definition, keeping replicas, stopped and the
+  `capi infra deployment rollback`) applies an older revision's definition, keeping replicas, stopped and the
   rollout policy, and its restart time as it was, so the replicas it had match again;
 - **rollout tracking and automatic rollback** (`internal/orchestrator/rollout.go`):
   after each pass the current revision's rollout is `progressing` until every desired
@@ -574,7 +574,7 @@ short CamelCase reason, a message, a count and first/last seen times.
   last seen moved. Each object keeps its 100 most recent events, and events not seen
   for 72 h are deleted every 10 minutes. Reads flush first, so they see everything.
 - **Reading**: the `events` action of a resource (`POST /infra/{kind}/{name}/actions/events`,
-  `capi <kind> events NAME`) and `GET /infra/events?kind=&type=&since=&limit=` (view
+  `capi infra <kind> events NAME`) and `GET /infra/events?kind=&type=&since=&limit=` (view
   role, through `infra.Manager.Events`/`ObjectEvents`), `capi infra events [-w]`.
 
 ### Routes (`internal/routing`)
@@ -608,7 +608,7 @@ everything else goes on to capivaraflow. Rules:
 - each route with a host has `tls`: `auto` (default), `manual` or `off` (below).
 
 The router reloads after each change through the API. The route's `check` action
-(`capi route check`, `infra_action` for the assistant and MCP) sends a test GET through the
+(`capi infra route check`, `infra_action` for the assistant and MCP) sends a test GET through the
 router as a visitor would and returns the status and the start of the body.
 
 #### Public listeners and automatic HTTPS (`routing/public.go`, `routing/acme.go`)
@@ -709,7 +709,7 @@ Failures and overlaps follow the Kubernetes Job and CronJob ideas, in a smaller 
   `domain.JobBackoff`: 10s, 20s, 40s… doubling, capped at 5 minutes. A run stopped by
   hand (or replaced) is not. Each attempt is its own `job_runs` row with `attempt`,
   `attempts` (retries + 1 when the run began) and `retryOf` (the first attempt's id),
-  shown as "attempt 2/4" in the Runs window and `capi job runs`; a failed attempt that
+  shown as "attempt 2/4" in the Runs window and `capi infra job runs`; a failed attempt that
   will be tried again carries `retryAt`. The runner keeps one *chain* per run (its
   attempts) in memory: `Runner.Run`, and so the *Run job* step, returns the last
   attempt; `Running` counts chains, a chain waiting for its next attempt included.
@@ -842,7 +842,7 @@ lists who mounts it, and it can be deleted only when nothing does.
 
 Files go in and out of a volume without a workflow (inputs for jobs in; their
 results out) through the volume's actions (`files`, `read`,
-`write`, `remove`), `capi volume cp` and the page's *Files* window, over
+`write`, `remove`), `capi infra volume cp` and the page's *Files* window, over
 `/workspaces/{ws}/volumes/{vol}/files` (list, download, upload, delete). The handlers
 validate and audit (`infra.volume.file.write`, `infra.volume.file.delete`);
 `infra.Manager` (`volume_files.go`) does the work on an `os.Root` that the engine opens on
@@ -977,7 +977,7 @@ router (`api.Server.InProcess`). The request carries a context value naming the 
 acts as (the workspace's owner) and the audit log says `via: manifests`; no token
 exists, and routes that need a person signed in stay closed, as for an API key. So the
 folder has exactly the validation, permissions and audit of the API. Deleting a file
-deletes nothing. `GET /manifests` (administrators), `capi admin manifests` and Settings
+deletes nothing. `GET /manifests` (administrators), `capi admin manifest` and Settings
 show what each file did.
 
 ## Backups
@@ -996,10 +996,10 @@ backed up with its own tools. Backups run in the background, one at a time, writ
 `.<name>.partial` and renamed when complete, on a schedule, in `backup.dir` (default `data_dir/backups`). The schedule
 and the retention (newest N, at most D days; the newest backup always stays) are
 `backup.Settings`: an administrator changes them while the server runs (Settings >
-Backups, `PUT /backups/settings`, `capi admin backups settings`), they are kept as an
+Backups, `PUT /backups/settings`, `capi admin backup settings`), they are kept as an
 instance setting, and `backup.schedule` / `backup.keep` in the configuration are only
 what a new server starts with. Restoring is offline
-(`capi server restore FILE`): it refuses while the server answers, moves what it
+(`capi local restore FILE`): it refuses while the server answers, moves what it
 replaces to `data_dir/before-restore-<time>` and extracts, refusing paths that leave the
 data directory and never following symlinks.
 
@@ -1070,7 +1070,7 @@ address), served by the embedded UI.
   (`internal/media`, table `media`, files in `data_dir/media/<workspace>/<id>`): PNG,
   JPEG, GIF or WebP up to 10 MB, 500 MB per workspace, told by the file's first bytes.
   `GET`/`POST /workspaces/{ws}/media` and `DELETE …/media/{id}` manage them
-  (`capi media`, `list_media` for the assistant and MCP); `GET /media/{id}`
+  (`capi app media`, `list_media` for the assistant and MCP); `GET /media/{id}`
   serves one to anyone who has its address (the id is 128 random bits), also on an
   app route's own domain. The editor's picture fields open the library
   (`lib/media/MediaPicker.svelte`). Backups carry the folder.

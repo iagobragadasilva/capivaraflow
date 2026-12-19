@@ -398,7 +398,7 @@ func Build(m *Workflow, cat Catalog, old *domain.Graph) (domain.Graph, []Problem
 		if s.Connection != "" {
 			id, ok := cat.ConnectionID(s.Connection)
 			if !ok {
-				add(s.line, name, fmt.Sprintf("there is no connection named %q (see: capi connections)", s.Connection), false)
+				add(s.line, name, fmt.Sprintf("there is no connection named %q (see: capi settings connection)", s.Connection), false)
 			}
 			n.Credential = id
 		}

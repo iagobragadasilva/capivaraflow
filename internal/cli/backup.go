@@ -15,36 +15,36 @@ import (
 )
 
 // backupCmd restores a backup on this machine. Making, listing and
-// downloading backups go through the running server (capi admin backups).
+// downloading backups go through the running server (capi admin backup).
 func (c *cli) backupCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "backup",
-		Short: "Restore a backup of this server (make them with capi admin backups)",
+		Short: "Restore a backup of this server (make them with capi admin backup)",
 	}
 	var yes bool
 	restore := &cobra.Command{
 		Use:   "restore FILE",
 		Short: "Put a backup back into data_dir (capivaraflow must be stopped)",
-		Long: `Restores a backup made by capivaraflow (Settings > Backups, or capi admin backups):
+		Long: `Restores a backup made by capivaraflow (Settings > Backups, or capi admin backup):
 the database (SQLite), the workspaces' tables, the named volumes it holds,
 certificates and installed modules.
 
-Stop capivaraflow first (sudo capi server service stop). What the backup replaces is
+Stop capivaraflow first (sudo capi local stop). What the backup replaces is
 moved to data_dir/before-restore-<time>, not deleted, so a restore can be undone
 by moving it back. Volumes the backup does not hold stay as they are.
 
 Connections and AI keys stay encrypted in the backup: start capivaraflow with the
 same master key it had when the backup was made. With Postgres or MySQL the
 database is not in the backup; restore it with that database's own tools.`,
-		Example: `  sudo capi server service stop
-  sudo -u capivaraflow capi server restore /opt/capivaraflow/data/backups/capivaraflow-20261214-030000.tar.gz
-  sudo capi server service start`,
+		Example: `  sudo capi local stop
+  sudo -u capivaraflow capi local restore /opt/capivaraflow/data/backups/capivaraflow-20261214-030000.tar.gz
+  sudo capi local start`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg := c.config()
 			if conn, err := net.DialTimeout("tcp", net.JoinHostPort(cfg.Address, cfg.Port), time.Second); err == nil {
 				conn.Close()
-				return fmt.Errorf("capivaraflow is running on %s:%s: stop it first (sudo capi server service stop)", cfg.Address, cfg.Port)
+				return fmt.Errorf("capivaraflow is running on %s:%s: stop it first (sudo capi local stop)", cfg.Address, cfg.Port)
 			}
 			man, err := backup.ReadManifest(args[0])
 			if err != nil {

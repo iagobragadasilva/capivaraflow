@@ -12,7 +12,7 @@ import (
 	"capivaraflow/internal/domain"
 )
 
-// capi rooms: agent rooms, where people and several AI agents discuss.
+// capi room: agent rooms, where people and several AI agents discuss.
 // Kept small: list, show, create, say and log; agents, tasks and decisions
 // are managed in the panel or through the API (capi api rooms).
 
@@ -44,13 +44,13 @@ with a name, a model and an instruction. Writing "@Name" calls that agent,
 as the room says). In a workspace room agents only talk; in a workflow's room
 (--workflow) they work on that workflow when asked, and every change waits for
 an approval.`,
-		Example: `  capi rooms
-  capi rooms create Product --agent Astrinha=Claude --agent Claudinho=Local:qwen3
-  capi rooms say Product "How do we simplify the WhatsApp flow?"
-  capi rooms say Product "@Claudinho what can go wrong with that?"
-  capi rooms log Product --last 10
-  capi rooms --workflow Orders
-  capi rooms create --workflow Orders --agent Helper=Claude`,
+		Example: `  capi room
+  capi room create Product --agent Astrinha=Claude --agent Claudinho=Local:qwen3
+  capi room say Product "How do we simplify the WhatsApp flow?"
+  capi room say Product "@Claudinho what can go wrong with that?"
+  capi room log Product --last 10
+  capi room --workflow Orders
+  capi room create --workflow Orders --agent Helper=Claude`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			c, err := connect()
@@ -102,7 +102,7 @@ func (c *Client) findRoom(ctx context.Context, ref string) (roomListItem, error)
 	case 1:
 		return hits[0], nil
 	case 0:
-		return roomListItem{}, fmt.Errorf("no room named %q (see: capi rooms)", ref)
+		return roomListItem{}, fmt.Errorf("no room named %q (see: capi room)", ref)
 	}
 	return roomListItem{}, fmt.Errorf("%d rooms are named %q; use the id", len(hits), ref)
 }
@@ -166,9 +166,9 @@ func roomCreateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create NAME | create --workflow WORKFLOW",
 		Short: "Create a room with its agents (--agent Name=Provider[:model])",
-		Example: `  capi rooms create Product --agent Astrinha=Claude --agent Claudinho=Local:qwen3
-  capi rooms create Team --agent Helper=Claude --without-at nobody
-  capi rooms create --workflow Orders --agent Helper=Claude`,
+		Example: `  capi room create Product --agent Astrinha=Claude --agent Claudinho=Local:qwen3
+  capi room create Team --agent Helper=Claude --without-at nobody
+  capi room create --workflow Orders --agent Helper=Claude`,
 		Args: func(cmd *cobra.Command, args []string) error {
 			if workflow != "" {
 				return cobra.MaximumNArgs(1)(cmd, args)
@@ -234,8 +234,8 @@ func roomSayCmd() *cobra.Command {
 		Long: `Writes a message in the room and waits for the answers it called for.
 The first time the room's content would go to an AI provider, the server
 asks to confirm it: add --accept-providers once you agree.`,
-		Example: `  capi rooms say Product "How do we simplify the WhatsApp flow?" --accept-providers
-  capi rooms say Product "@Claudinho criticize Astrinha's idea"`,
+		Example: `  capi room say Product "How do we simplify the WhatsApp flow?" --accept-providers
+  capi room say Product "@Claudinho criticize Astrinha's idea"`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()
@@ -263,7 +263,7 @@ asks to confirm it: add --accept-providers once you agree.`,
 				return nil
 			}
 			if noWait {
-				fmt.Println("Sent. Read the answers with: capi rooms log", strconvQuote(r.Name))
+				fmt.Println("Sent. Read the answers with: capi room log", strconvQuote(r.Name))
 				return nil
 			}
 			waiting := map[string]bool{}
@@ -286,7 +286,7 @@ asks to confirm it: add --accept-providers once you agree.`,
 					}
 				}
 				if time.Now().After(deadline) {
-					return fmt.Errorf("the agents are still answering after %s; follow with: capi rooms log %s", timeout, strconvQuote(r.Name))
+					return fmt.Errorf("the agents are still answering after %s; follow with: capi room log %s", timeout, strconvQuote(r.Name))
 				}
 				if ctx.Err() != nil {
 					return ctx.Err()

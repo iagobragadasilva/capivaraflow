@@ -30,7 +30,7 @@ import (
 // Native is the built-in engine. Every container is a set of Linux
 // namespaces (user, mount, PID, UTS, IPC and, for NetworkNone, network)
 // around an overlay of the image's root filesystem, with capivaraflow's own
-// binary as PID 1. It needs no root: the capivaraflow server users becomes root inside the
+// binary as PID 1. It needs no root: the capi local user becomes root inside the
 // container only.
 type Native struct {
 	root   string // <data>/containers

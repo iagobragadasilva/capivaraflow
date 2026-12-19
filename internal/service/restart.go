@@ -62,7 +62,7 @@ func RestartNow(ctx context.Context, base string, wait time.Duration, out io.Wri
 		}
 	}
 	if !Healthy(ctx, base, wait) {
-		return fmt.Errorf("capivaraflow did not answer at %s; see: sudo capi server service logs", base)
+		return fmt.Errorf("capivaraflow did not answer at %s; see: sudo capi local logs", base)
 	}
 	fmt.Fprintf(out, "capivaraflow answers at %s\n", base)
 	return nil

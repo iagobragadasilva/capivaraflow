@@ -32,10 +32,10 @@ func waitsCmd() *cobra.Command {
 the run's approval page ({{ $execution.approvalUrl }}) or here; a wait for a
 call is resumed by its address ({{ $execution.resumeUrl }}) or here, and a
 timed wait can be ended early with resume.`,
-		Example: `  capi executions waits
-  capi executions waits approve 0193b1... -m "ok, go ahead"
-  capi executions waits reject 0193b1... -m "too expensive"
-  capi executions waits resume 0193b1... --data code=123`,
+		Example: `  capi workflow execution waits
+  capi workflow execution waits approve 0193b1... -m "ok, go ahead"
+  capi workflow execution waits reject 0193b1... -m "too expensive"
+  capi workflow execution waits resume 0193b1... --data code=123`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := connect()

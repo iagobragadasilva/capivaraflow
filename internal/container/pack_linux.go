@@ -15,7 +15,7 @@ import (
 // PackVolume writes a named volume to w as a tar archive, names relative to
 // the volume. It reads inside the containers' user namespace: files there
 // belong to container users (a database's own user, mode 0700), which the
-// capivaraflow server users outside cannot open. Owners in the archive are the
+// capi local user outside cannot open. Owners in the archive are the
 // container's.
 func (n *Native) PackVolume(ctx context.Context, name string, w io.Writer) error {
 	dir, err := n.VolumeDir(name)

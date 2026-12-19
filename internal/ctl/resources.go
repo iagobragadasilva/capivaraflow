@@ -34,8 +34,8 @@ import (
 // The infrastructure commands: one group per kind, made from the kinds'
 // catalog, with the same grammar for all of them:
 //
-//	capi <kind> list | show NAME | create NAME | edit NAME | delete NAME
-//	capi <kind> <action> NAME ...      (logs, exec, restart, run…)
+//	capi infra <kind> list | show NAME | create NAME | edit NAME | delete NAME
+//	capi infra <kind> <action> NAME ...      (logs, exec, restart, run…)
 //
 // Changing replicas, the image or anything else is changing that field
 // (edit, or apply a file): there are no separate commands that would
@@ -332,7 +332,7 @@ the others keep their values. With no change given, in a terminal, it opens
 the resource in your editor ($EDITOR) and saves what you change.`
 		cmd.Example = fmt.Sprintf("  capi %s edit NAME --%s ...\n  capi %s edit NAME --set some.field=value\n  capi %s edit NAME", k.Name, resource.FlagName(k.Fields[0].Name), k.Name, k.Name)
 		if k.Name == "deployment" {
-			cmd.Example = "  capi deployment edit api --replicas 5\n  capi deployment edit api --image ghcr.io/me/api:1.3\n  capi deployment edit api --env LOG_LEVEL=debug\n  capi deployment edit api"
+			cmd.Example = "  capi infra deployment edit api --replicas 5\n  capi infra deployment edit api --image ghcr.io/me/api:1.3\n  capi infra deployment edit api --env LOG_LEVEL=debug\n  capi infra deployment edit api"
 		}
 	}
 	read := fieldFlags(cmd, k)
@@ -399,29 +399,29 @@ the resource in your editor ($EDITOR) and saves what you change.`
 func createExample(k resource.Kind) string {
 	switch k.Name {
 	case "pod":
-		return "  capi pod create db --image postgres:17 --env POSTGRES_PASSWORD=secret:db/password --volumes pgdata:/var/lib/postgresql/data"
+		return "  capi infra pod create db --image postgres:17 --env POSTGRES_PASSWORD=secret:db/password --volumes pgdata:/var/lib/postgresql/data"
 	case "deployment":
-		return "  capi deployment create api --image ghcr.io/me/api:1.2 --replicas 3 --ports 8080\n  capi deployment create api -f api.yaml"
+		return "  capi infra deployment create api --image ghcr.io/me/api:1.2 --replicas 3 --ports 8080\n  capi infra deployment create api -f api.yaml"
 	case "route":
-		return "  capi route create api --host api.example.com --to '{\"service\": \"api\", \"port\": 8080}'\n  capi route create shop --host shop.example.com --set to.app=shop\n  capi route create web --host '*.example.com' --to '{\"split\": [{\"service\": \"v1\", \"port\": 80, \"weight\": 9}, {\"service\": \"v2\", \"port\": 80, \"weight\": 1}]}'"
+		return "  capi infra route create api --host api.example.com --to '{\"service\": \"api\", \"port\": 8080}'\n  capi infra route create shop --host shop.example.com --set to.app=shop\n  capi infra route create web --host '*.example.com' --to '{\"split\": [{\"service\": \"v1\", \"port\": 80, \"weight\": 9}, {\"service\": \"v2\", \"port\": 80, \"weight\": 1}]}'"
 	case "job":
-		return "  capi job create backup --image alpine:3 --command sh,-c,'tar czf /backup/x.tgz /data' --schedule '0 3 * * *'"
+		return "  capi infra job create backup --image alpine:3 --command sh,-c,'tar czf /backup/x.tgz /data' --schedule '0 3 * * *'"
 	case "volume":
-		return "  capi volume create pgdata --size-mb 2048"
+		return "  capi infra volume create pgdata --size-mb 2048"
 	case "secret":
-		return "  capi secret create db --data password=s3cret --data user=app"
+		return "  capi infra secret create db --data password=s3cret --data user=app"
 	case "config":
-		return "  capi config create nginx --data nginx.conf=\"$(cat nginx.conf)\""
+		return "  capi infra config create nginx --data nginx.conf=\"$(cat nginx.conf)\""
 	case "network":
-		return "  capi network create backend"
+		return "  capi infra network create backend"
 	case "service":
-		return "  capi service create web --match app=web --ports 80"
+		return "  capi infra service create web --match app=web --ports 80"
 	case "domain":
-		return "  capi domain create example.com"
+		return "  capi infra domain create example.com"
 	case "image":
-		return "  capi image create nginx:1.27-alpine\n  capi image create ghcr.io/me/api:1.2 --registry ghcr"
+		return "  capi infra image create nginx:1.27-alpine\n  capi infra image create ghcr.io/me/api:1.2 --registry ghcr"
 	case "build":
-		return "  capi build create api --dockerfile \"$(cat Dockerfile)\""
+		return "  capi infra build create api --dockerfile \"$(cat Dockerfile)\""
 	}
 	return ""
 }
@@ -526,7 +526,7 @@ func kindDeleteCmd(k resource.Kind) *cobra.Command {
 	return cmd
 }
 
-// actionCmd is one action of a kind: capi deployment restart api.
+// actionCmd is one action of a kind: capi infra deployment restart api.
 func actionCmd(k resource.Kind, a resource.Action) *cobra.Command {
 	cmd := &cobra.Command{Use: a.Name + " NAME", Short: strings.ToUpper(a.Help[:1]) + a.Help[1:], Args: cobra.ExactArgs(1)}
 	if a.Scope == resource.ScopeKind {
@@ -947,7 +947,7 @@ func podCpCmd(k resource.Kind) *cobra.Command {
 		Long: `Copies a file or folder into a pod or out of it. The side in the pod is
 NAME:PATH. It uses tar and base64 inside the pod (most images have them) and
 copies up to 16 MB at a time. Files in a pod are lost when it is replaced:
-keep data in a volume (capi volume cp).`,
+keep data in a volume (capi infra volume cp).`,
 		Example: fmt.Sprintf("  capi %s cp api:/app/config.json .\n  capi %s cp ./fixtures api:/tmp/fixtures", k.Name, k.Name),
 		Args:    cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -988,7 +988,7 @@ keep data in a volume (capi volume cp).`,
 					return err
 				}
 				if buf.Len() > 16<<20 {
-					return errors.New("at most 16 MB at a time; use a volume for more (capi volume cp)")
+					return errors.New("at most 16 MB at a time; use a volume for more (capi infra volume cp)")
 				}
 				execPath := strings.TrimPrefix(c.resourcePath(k.Name, dName, "exec"), c.ws("")) + q
 				var errOut bytes.Buffer

@@ -9,8 +9,8 @@
 //
 // The service runs as an unprivileged user that cannot replace its own
 // binary, so the web app only asks for an update: it writes the version to a
-// request file, and a root systemd unit (installed by capivaraflow server service install) runs
-// "capi server update --request FILE" to apply it. That command only accepts a
+// request file, and a root systemd unit (installed by capi local install) runs
+// "capi local recover --request FILE" to apply it. That command only accepts a
 // release newer than the installed one.
 package update
 

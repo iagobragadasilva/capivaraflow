@@ -391,7 +391,7 @@ func regexpLine(out, a, b string) bool {
 	return false
 }
 
-// A restart waits for running work: capi update says so and waits; --now
+// A restart waits for running work: capi admin update says so and waits; --now
 // stops the wait, also on a server that is already restarting.
 func TestUpdateNow(t *testing.T) {
 	scratch(t)
@@ -420,7 +420,7 @@ func TestUpdateNow(t *testing.T) {
 	srv.mu.Lock()
 	srv.draining, srv.pending, srv.drainPolls = true, "v1.3.0", -1
 	srv.mu.Unlock()
-	if _, _, err := run(t, "update"); err == nil || !strings.Contains(err.Error(), "capi update --now stops waiting") {
+	if _, _, err := run(t, "update"); err == nil || !strings.Contains(err.Error(), "capi admin update --now stops waiting") {
 		t.Fatalf("restarting, no --now: %v", err)
 	}
 	out, _, err = run(t, "update", "--now")

@@ -25,9 +25,9 @@ func mediaCmd() *cobra.Command {
 WebP, up to 10 MB each). An uploaded picture has an address to put in an
 image block, a card or a background; anyone who has the address can see it,
 which is what a public app needs.`,
-		Example: `  capi media
-  capi media upload logo.png banner.jpg
-  capi media delete 3f9c...`,
+		Example: `  capi app media
+  capi app media upload logo.png banner.jpg
+  capi app media delete 3f9c...`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			c, err := connect()

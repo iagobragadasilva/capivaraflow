@@ -136,7 +136,7 @@ func TestVolumeFilesAPI(t *testing.T) {
 	}
 }
 
-// capi volume cp, files and remove do what the API does.
+// capi infra volume cp, files and remove do what the API does.
 func TestVolumeFilesCLI(t *testing.T) {
 	f := ctlServer(t)
 	f.api.Infra.Engine = folderVolumes{dir: t.TempDir()}

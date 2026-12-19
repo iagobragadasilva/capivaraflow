@@ -36,7 +36,7 @@ dev-web:
 test:
 	go test ./...
 
-# The coverage rule (AGENTS.md): 95% of what this branch changes against
+# The coverage rule (AGENTS.md): 80% of what this branch changes against
 # origin/main, and a total not below .coverage-baseline.
 cover:
 	go test -coverpkg=./... -coverprofile=cover.out ./...

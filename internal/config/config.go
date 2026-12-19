@@ -94,7 +94,7 @@ type Config struct {
 	UpdateAutoSchedule string
 	UpdateAutoAt       string
 
-	// TLSCertFile and TLSKeyFile make capi server start HTTPS itself.
+	// TLSCertFile and TLSKeyFile make capi local run HTTPS itself.
 	TLSCertFile string
 	TLSKeyFile  string
 
@@ -360,7 +360,7 @@ func list(in []string) []string {
 }
 
 // defaultDataDir is where a server keeps its data when data_dir is not set:
-// /opt/capivaraflow/data for root (where capi install puts everything),
+// /opt/capivaraflow/data for root (where capi local install puts everything),
 // ~/.capivaraflow/data for anyone else (beside ~/.capivaraflow/bin, where
 // install.sh puts capi). A server of an older release used ./data; when that
 // folder holds a database and the new place does not, it stays there

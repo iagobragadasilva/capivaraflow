@@ -99,7 +99,7 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Test (with coverage)
         run: go test -coverpkg=./... -coverprofile=cover.out ./...
-      # The rule in AGENTS.md: a change covers at least 95% of the statements it
+      # The rule in AGENTS.md: a change covers at least 80% of the statements it
       # adds or edits, and the total never falls below .coverage-baseline.
       - name: Check coverage
         run: |

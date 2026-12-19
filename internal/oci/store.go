@@ -67,7 +67,7 @@ type Store struct {
 }
 
 // NewStore opens (creating) a store. chown restores file owners, which only
-// root can do; rootless stores leave everything owned by the capivaraflow server users.
+// root can do; rootless stores leave everything owned by the capi local user.
 func NewStore(root string) (*Store, error) {
 	for _, d := range []string{"images", "layers", "tmp"} {
 		if err := os.MkdirAll(filepath.Join(root, d), 0o700); err != nil {

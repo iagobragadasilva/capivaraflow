@@ -29,7 +29,7 @@ func NoSecretValues(g Graph) error {
 			continue // not YAML yet: publishing says so
 		}
 		if _, ok := doc["data"]; ok {
-			return Invalid("graph", fmt.Sprintf("step %q: a secret's values are never written in a workflow; set them on the secret (capi secret edit NAME --data KEY=VALUE, or the Infrastructure page)", n.Name))
+			return Invalid("graph", fmt.Sprintf("step %q: a secret's values are never written in a workflow; set them on the secret (capi infra secret edit NAME --data KEY=VALUE, or the Infrastructure page)", n.Name))
 		}
 	}
 	return nil

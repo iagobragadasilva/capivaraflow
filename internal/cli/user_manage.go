@@ -17,7 +17,7 @@ import (
 // userManageCmds are the account commands for the server itself, straight
 // on the database: the way back in when nobody can sign in as an
 // administrator any more (the only one was disabled, or lost the role).
-// Day to day, the panel and "capi admin users" do the same through the API.
+// Day to day, the panel and "capi admin user" do the same through the API.
 func (c *cli) userManageCmds() []*cobra.Command {
 	list := &cobra.Command{
 		Use:   "list",

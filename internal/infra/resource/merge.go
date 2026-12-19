@@ -11,7 +11,7 @@ import (
 // Merge applies a change to a spec the way a JSON merge patch (RFC 7386)
 // does: a field the change names replaces the old value (a map is merged
 // key by key), null removes it, and a field it leaves out keeps its value.
-// So `capi deployment edit api --replicas 5` and a file without replicas:
+// So `capi infra deployment edit api --replicas 5` and a file without replicas:
 // never undo each other.
 func Merge(base, change map[string]any) map[string]any {
 	out := make(map[string]any, len(base)+len(change))

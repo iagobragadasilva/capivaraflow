@@ -9,7 +9,7 @@ import (
 
 func TestUnitFile(t *testing.T) {
 	u := string(Default.UnitFile(true, false))
-	for _, want := range []string{"ExecStart=/opt/capivaraflow/bin/capi server start --config /opt/capivaraflow/config.yaml",
+	for _, want := range []string{"ExecStart=/opt/capivaraflow/bin/capi local run --config /opt/capivaraflow/config.yaml",
 		"LoadCredentialEncrypted=master_key:" + KeyEncrypted, "# AmbientCapabilities", "ReadWritePaths=/opt/capivaraflow/data /opt/capivaraflow/home"} {
 		if !strings.Contains(u, want) {
 			t.Errorf("unit lacks %q", want)

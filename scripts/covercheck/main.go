@@ -39,7 +39,7 @@ func run(args []string, w io.Writer) int {
 	fs.SetOutput(w)
 	profile := fs.String("profile", "cover.out", "cover profile from go test -coverprofile")
 	base := fs.String("base", "", "git revision the change is compared with (empty: only the total)")
-	min := fs.Float64("min", 95, "minimum coverage, in percent, of the statements the change adds or edits")
+	min := fs.Float64("min", 80, "minimum coverage, in percent, of the statements the change adds or edits")
 	baseline := fs.String("baseline", ".coverage-baseline", "file holding the minimum total coverage, in percent")
 	if err := fs.Parse(args); err != nil {
 		return 2

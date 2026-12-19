@@ -22,9 +22,9 @@ func fakeBin(t *testing.T) (Layout, string) {
 	script := `#!/bin/sh
 echo "$*" >> ` + calls + `
 case "$*" in
-"server config init -o "*) echo "port: 1" > "$5" ;;
-"server config show "*) echo "CAPIVARAFLOW_PORT=7731" ;;
-"server keygen") exit 1 ;;
+"local config init -o "*) echo "port: 1" > "$5" ;;
+"local config show "*) echo "CAPIVARAFLOW_PORT=7731" ;;
+"local keygen") exit 1 ;;
 esac
 `
 	if err := os.WriteFile(l.Bin(), []byte(script), 0o755); err != nil {
@@ -38,7 +38,7 @@ func readCalls(t *testing.T, calls string) string {
 	return string(b)
 }
 
-// The installer runs "capi server config ...", "capi server keygen".
+// The installer runs "capi local config ...", "capi local keygen".
 func TestInstallerCallsServerCommands(t *testing.T) {
 	l, calls := fakeBin(t)
 	me, err := user.Current()
@@ -52,7 +52,7 @@ func TestInstallerCallsServerCommands(t *testing.T) {
 	// A new config is written by the binary (giving it to root fails here,
 	// as this test is not root, after the call).
 	_ = in.writeConfig(ctx)
-	if got := readCalls(t, calls); !strings.Contains(got, "server config init -o "+in.Config()) {
+	if got := readCalls(t, calls); !strings.Contains(got, "local config init -o "+in.Config()) {
 		t.Fatalf("calls: %q", got)
 	}
 	// With the files there, it is only validated.
@@ -61,7 +61,7 @@ func TestInstallerCallsServerCommands(t *testing.T) {
 	if err := in.writeConfig(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if got := readCalls(t, calls); !strings.Contains(got, "server config validate "+in.Config()) {
+	if got := readCalls(t, calls); !strings.Contains(got, "local config validate "+in.Config()) {
 		t.Fatalf("calls: %q", got)
 	}
 	if exists(KeyEncrypted) || exists(KeyPlain) {
@@ -70,19 +70,19 @@ func TestInstallerCallsServerCommands(t *testing.T) {
 	if _, err := in.masterKey(ctx); err == nil || !strings.Contains(err.Error(), "keygen") {
 		t.Fatalf("keygen: %v", err)
 	}
-	if got := readCalls(t, calls); !strings.Contains(got, "server keygen") {
+	if got := readCalls(t, calls); !strings.Contains(got, "local keygen") {
 		t.Fatalf("calls: %q", got)
 	}
 }
 
-// capi server service reads the settings with "capi server config show".
+// capi local reads the settings with "capi local config show".
 func TestSettingsCallsServerConfigShow(t *testing.T) {
 	l, calls := fakeBin(t)
 	os.WriteFile(l.EnvFile(), []byte("CAPIVARAFLOW_MASTER_KEY=x\n"), 0o600)
 	if got := l.settings(context.Background()); got["CAPIVARAFLOW_PORT"] != "7731" {
 		t.Fatalf("settings: %v", got)
 	}
-	if got := readCalls(t, calls); !strings.Contains(got, "server config show -o env --config "+l.Config()) {
+	if got := readCalls(t, calls); !strings.Contains(got, "local config show -o env --config "+l.Config()) {
 		t.Fatalf("calls: %q", got)
 	}
 }

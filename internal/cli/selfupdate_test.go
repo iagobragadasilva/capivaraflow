@@ -38,7 +38,7 @@ func TestSelfUpdateRefusesOnAServer(t *testing.T) {
 			executable: func() (string, error) { t.Fatal("looked at the executable"); return "", nil },
 			client:     func() *update.Client { t.Fatal("went to GitHub"); return nil }}
 		err := su.run(context.Background(), "")
-		if !errors.Is(err, errServerMachine) || !strings.Contains(err.Error(), "This machine is a server: use capi update (backs up and restarts safely).") {
+		if !errors.Is(err, errServerMachine) || !strings.Contains(err.Error(), "This machine is a server: use capi admin update (backs up and restarts safely).") {
 			t.Errorf("%s: %v", name, err)
 		}
 	}
@@ -91,7 +91,7 @@ func TestSelfUpdateInstalls(t *testing.T) {
 	}
 }
 
-// "capi update" with the flags of the older updater is still that updater
+// "capi admin update" with the flags of the older updater is still that updater
 // (the capivaraflow-update unit of servers installed before 0.1.18 runs it).
 func TestOldUpdateFlagsStillUpdateThisMachine(t *testing.T) {
 	t.Setenv("CAPIVARAFLOW_CTL_CONFIG", filepath.Join(t.TempDir(), "none.yaml"))

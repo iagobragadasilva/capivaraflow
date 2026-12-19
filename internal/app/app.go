@@ -569,7 +569,7 @@ func containerEngine(cfg *config.Config, log *slog.Logger) (container.Engine, er
 	if mode == "builtin" || mode == "built-in" {
 		return nil, err
 	}
-	// Fall back to a Docker daemon the capivaraflow server users can already reach.
+	// Fall back to a Docker daemon the capi local user can already reach.
 	if dock, derr := docker.New(cfg.DockerHost); derr == nil {
 		vctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		_, verr := dock.Version(vctx)

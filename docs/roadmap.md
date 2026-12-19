@@ -36,11 +36,11 @@ Done: the resource model rebuilt on one catalog (2026-12-18, see
 recreate updates, rollback, restart with back-off), services, routes with TLS (own
 certificates, ACME, and a DNS-proved wildcard certificate for servers on a private
 network), jobs (schedule, retries, concurrency policy), volumes, secrets, configs,
-networks, images and builds; one grammar for every kind (`capi <kind> <verb>`, generic
+networks, images and builds; one grammar for every kind (`capi infra <kind> <verb>`, generic
 REST routes, MCP and assistant tools, one page list per kind), `apply`/`diff` that merge
 instead of replacing, port-forward and requests from inside; events, quotas, backups,
 the manifests folder, check runs of workflows with a plan (what each infrastructure step
-would change), service install through `capi server service`; workflows that own the
+would change), service install through `capi local`; workflows that own the
 resources their steps declare (attach, detach, resources with no owner); routes by
 domain, wildcard and path with an access log, and TCP routes; pods with helper
 containers (once and beside), pause, resume, signals and limits changed on running pods.
@@ -85,9 +85,9 @@ containers (once and beside), pause, resume, signals and limits changed on runni
     only its own nftables table (never the administrator's ufw or firewalld rules),
     accepts a fixed set of rules checked again on its side, always keeps the SSH port
     open, and logs every change (events and the audit log).
-  - Visible and editable in every interface (Settings page, `capi server firewall`,
+  - Visible and editable in every interface (Settings page, `capi local firewall`,
     REST, MCP), with a dry run showing the rules before they are applied; installed by
-    `capi server service install` (`install.sh --server --behind-cloudflare`).
+    `capi local install` (`install.sh --server --behind-cloudflare`).
 - **Later from Kubernetes, when a real need shows**: network policies between the
   pods of a workspace (on our own network stack), a pre-stop hook.
 - **Local models** (idea 2026-12-16; **on hold**, decided 2026-12-16: not built as
@@ -200,7 +200,7 @@ Not planned now (2026-12-14): capivaraflow runs on one server for one team.
   SQL databases; SQLite, Postgres and MySQL for capivaraflow itself through bun.
 - **Interface**: own visual identity with three themes; i18n en/pt-BR/es; editor
   undo/redo; embedded code editor.
-- **Operations**: `deploy/install.sh` installs the binary, `capi server service` runs the
+- **Operations**: `deploy/install.sh` installs the binary, `capi local` runs the
   systemd service; updates approved in the app; `capi` with `data_dir/ctl.yaml`
   on the server and browser sign-in elsewhere; backups and offline restore; manifests
   folder; MCP server.

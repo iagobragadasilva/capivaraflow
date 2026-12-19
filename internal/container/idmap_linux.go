@@ -20,7 +20,7 @@ import (
 // idMap is how users inside containers map to users on the server.
 //
 // With a range of subordinate IDs (/etc/subuid, /etc/subgid) and the
-// newuidmap/newgidmap helpers, root inside a container is the capivaraflow server users
+// newuidmap/newgidmap helpers, root inside a container is the capi local user
 // and container users 1..N are the range, as rootless Podman does: images
 // that switch users (apt's _apt, postgres, nginx) work. Without them only
 // root exists inside containers.
@@ -122,7 +122,7 @@ func (m *idMap) apply(pid int) error {
 
 // sysProcAttr sets up the user namespace of a container or helper. With a
 // range the mappings are applied after start (see apply); otherwise the
-// capivaraflow server users is root and nobody else exists.
+// capi local user is root and nobody else exists.
 func (m *idMap) sysProcAttr(flags uintptr) *syscall.SysProcAttr {
 	a := &syscall.SysProcAttr{Cloneflags: flags | syscall.CLONE_NEWUSER}
 	if !m.Multi() {

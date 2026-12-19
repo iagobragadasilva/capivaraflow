@@ -21,7 +21,7 @@ tables, applications, routes, jobs and images, several per file with ---.
 Files directly in the folder go to the oldest workspace; files in a subfolder
 go to the workspace with that name (or id). They act as the workspace's
 owner. Deleting a file deletes nothing: remove the resource itself.`,
-		Example: `  capi admin manifests
+		Example: `  capi admin manifest
   sudo cp site.yaml /opt/capivaraflow/data/manifests/Marketing/`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {

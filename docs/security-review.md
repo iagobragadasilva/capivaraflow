@@ -60,7 +60,7 @@ CI cannot judge the rest of the checklist; the author's review is what covers it
 ## If something leaked
 
 1. Treat the secret as known: revoke or rotate it first (API keys in Settings > API keys,
-   connections in Connections, the master key with `capi server rotate-master-key`).
+   connections in Connections, the master key with `capi local rotate-master-key`).
 2. Then remove it from the code. A public repository's history is already copied; rewriting
    it does not undo the leak, only the rotation does.
 3. Note what happened and what changed in the pull request that fixes it.
